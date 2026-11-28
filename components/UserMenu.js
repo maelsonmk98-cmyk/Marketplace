@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+
 import {
   User,
   ChevronDown,
@@ -54,6 +55,15 @@ export default function UserMenu() {
       setLoading(false);
     }
 
+    async function atualizarPerfil() {
+      const { data } =
+        await supabase.auth.getSession();
+
+      if (ativo) {
+        carregarPerfil(data.session);
+      }
+    }
+
     const { data: listener } =
       supabase.auth.onAuthStateChange(
         (event, session) => {
@@ -63,9 +73,19 @@ export default function UserMenu() {
         }
       );
 
+    window.addEventListener(
+      "focus",
+      atualizarPerfil
+    );
+
     return () => {
       ativo = false;
       listener.subscription.unsubscribe();
+
+      window.removeEventListener(
+        "focus",
+        atualizarPerfil
+      );
     };
   }, []);
 
@@ -85,22 +105,39 @@ export default function UserMenu() {
       }
     }
 
-    document.addEventListener("mousedown", fecharMenu);
-    document.addEventListener("keydown", fecharComEscape);
+    document.addEventListener(
+      "mousedown",
+      fecharMenu
+    );
+
+    document.addEventListener(
+      "keydown",
+      fecharComEscape
+    );
 
     return () => {
-      document.removeEventListener("mousedown", fecharMenu);
-      document.removeEventListener("keydown", fecharComEscape);
+      document.removeEventListener(
+        "mousedown",
+        fecharMenu
+      );
+
+      document.removeEventListener(
+        "keydown",
+        fecharComEscape
+      );
     };
   }, []);
 
   async function sair() {
     setErro("");
 
-    const { error } = await supabase.auth.signOut();
+    const { error } =
+      await supabase.auth.signOut();
 
     if (error) {
-      setErro("Não foi possível sair. Tente novamente.");
+      setErro(
+        "Não foi possível sair. Tente novamente."
+      );
       return;
     }
 
@@ -118,7 +155,8 @@ export default function UserMenu() {
   }
 
   const primeiroNome =
-    perfil?.full_name?.trim().split(" ")[0] || "cliente";
+    perfil?.full_name?.trim().split(" ")[0]
+    || "cliente";
 
   return (
     <div className="user-menu" ref={menuRef}>
@@ -130,26 +168,37 @@ export default function UserMenu() {
         aria-expanded={aberto}
         aria-label="Menu da conta"
       >
+
         <User size={25} />
 
         <div className="user-menu-text">
+
           <small>
-            Olá, {perfil ? primeiroNome : "visitante"}!
+            Olá, {perfil
+              ? primeiroNome
+              : "visitante"}!
           </small>
 
           <strong>
-            {perfil ? "Minha conta" : "Entre ou cadastre-se"}
+            {perfil
+              ? "Minha conta"
+              : "Entre ou cadastre-se"}
           </strong>
+
         </div>
 
         <ChevronDown size={15} />
+
       </button>
 
       {aberto && (
+
         <div className="user-dropdown">
 
           {!perfil ? (
+
             <>
+
               <div className="user-dropdown-title">
                 Bem-vindo à Alcance!
               </div>
@@ -157,6 +206,7 @@ export default function UserMenu() {
               <Link
                 href="/login"
                 className="user-dropdown-login"
+                onClick={() => setAberto(false)}
               >
                 Entrar
               </Link>
@@ -164,12 +214,27 @@ export default function UserMenu() {
               <Link
                 href="/cadastro"
                 className="user-dropdown-register"
+                onClick={() => setAberto(false)}
               >
                 Criar minha conta
               </Link>
+
+              <hr />
+
+              <Link
+                href="/quero-vender"
+                onClick={() => setAberto(false)}
+              >
+                <Store size={18} />
+                Quero vender
+              </Link>
+
             </>
+
           ) : (
+
             <>
+
               <div className="user-dropdown-title">
                 Olá, {primeiroNome}!
               </div>
@@ -197,31 +262,45 @@ export default function UserMenu() {
               <hr />
 
               {perfil.role === "buyer" && (
-                <button disabled>
+
+                <Link
+                  href="/quero-vender"
+                  onClick={() => setAberto(false)}
+                >
                   <Store size={18} />
                   Quero vender
-                </button>
+                </Link>
+
               )}
 
               {perfil.role === "seller" && (
-                <button disabled>
+
+                <Link
+                  href="/vendedor"
+                  onClick={() => setAberto(false)}
+                >
                   <Store size={18} />
                   Painel do vendedor
-                </button>
+                </Link>
+
               )}
 
               {perfil.role === "admin" && (
-  <Link
-    href="/admin"
-    onClick={() => setAberto(false)}
-  >
-    <ShieldCheck size={18} />
-    Painel administrativo
-  </Link>
-)}
+
+                <Link
+                  href="/admin"
+                  onClick={() => setAberto(false)}
+                >
+                  <ShieldCheck size={18} />
+                  Painel administrativo
+                </Link>
+
+              )}
+
               <hr />
 
               <button
+                type="button"
                 className="user-logout"
                 onClick={sair}
               >
@@ -229,11 +308,16 @@ export default function UserMenu() {
                 Sair da conta
               </button>
 
-              {erro && <p role="alert">{erro}</p>}
+              {erro && (
+                <p role="alert">{erro}</p>
+              )}
+
             </>
+
           )}
 
         </div>
+
       )}
 
     </div>
