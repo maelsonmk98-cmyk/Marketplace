@@ -26,7 +26,7 @@ import { supabase } from "../../lib/supabase";
 
 const menus = [
   { nome: "Visão geral", icon: LayoutDashboard, href: "/admin" },
-  { nome: "Usuários", icon: Users },
+  { nome: "Usuários", icon: Users, href: "/admin/usuarios" },
   { nome: "Vendedores", icon: Store },
   { nome: "Lojas", icon: Building2 },
   { nome: "Produtos", icon: ShoppingBag },
