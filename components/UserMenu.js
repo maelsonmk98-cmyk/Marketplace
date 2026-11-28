@@ -211,12 +211,14 @@ export default function UserMenu() {
               )}
 
               {perfil.role === "admin" && (
-                <button disabled>
-                  <ShieldCheck size={18} />
-                  Painel administrativo
-                </button>
-              )}
-
+  <Link
+    href="/admin"
+    onClick={() => setAberto(false)}
+  >
+    <ShieldCheck size={18} />
+    Painel administrativo
+  </Link>
+)}
               <hr />
 
               <button
