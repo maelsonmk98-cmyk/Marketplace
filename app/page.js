@@ -3,7 +3,6 @@ import {
   Search,
   MapPin,
   ShoppingCart,
-  User,
   Truck,
   Store,
   Menu,
@@ -12,6 +11,7 @@ import {
 } from "lucide-react";
 
 import Categories from "../components/Categories";
+import UserMenu from "../components/UserMenu";
 
 export default function Home() {
   return (
@@ -38,8 +38,8 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="header-actions">
-            <User size={25} />
+                    <div className="header-actions">
+            <UserMenu />
             <ShoppingCart size={25} />
           </div>
         </div>
