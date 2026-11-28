@@ -132,7 +132,7 @@ export default function QueroVender() {
           margin-bottom: 32px;
         }
 
-        .seller-button {
+        .seller-landing :global(.seller-button) {
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -145,6 +145,12 @@ export default function QueroVender() {
           font-weight: 700;
           border: none;
           cursor: pointer;
+          transition: background 0.2s;
+        }
+
+        .seller-landing :global(.seller-button:hover) {
+          background: #E66D00;
+          color: white;
         }
 
         .hero-illustration {
@@ -310,6 +316,7 @@ export default function QueroVender() {
       <section className="seller-hero">
 
         <nav className="seller-nav">
+
           <Link href="/">
             <span className="seller-logo">
               alcance.
@@ -325,6 +332,7 @@ export default function QueroVender() {
           >
             Voltar ao marketplace
           </Link>
+
         </nav>
 
         <div className="hero-content">
@@ -348,21 +356,23 @@ export default function QueroVender() {
               de Barra da Estiva.
             </p>
 
-            <a
-              href="#como-funciona"
+            <Link
+              href="/quero-vender/cadastro"
               className="seller-button"
             >
               Quero começar a vender
               <ArrowRight size={20} />
-            </a>
+            </Link>
 
           </div>
 
           <div className="hero-illustration">
+
             <Store
               size={180}
               strokeWidth={1.2}
             />
+
           </div>
 
         </div>
@@ -372,12 +382,14 @@ export default function QueroVender() {
       <section className="seller-section">
 
         <div className="section-heading">
+
           <h2>Por que vender na Alcance?</h2>
 
           <p>
             Uma plataforma pensada para fortalecer
             o comércio local.
           </p>
+
         </div>
 
         <div className="benefits-grid">
@@ -386,6 +398,7 @@ export default function QueroVender() {
             const Icon = benefit.icon;
 
             return (
+
               <article
                 key={benefit.title}
                 className="benefit-card"
@@ -400,6 +413,7 @@ export default function QueroVender() {
                 <p>{benefit.description}</p>
 
               </article>
+
             );
           })}
 
@@ -428,6 +442,7 @@ export default function QueroVender() {
             const Icon = step.icon;
 
             return (
+
               <article
                 key={step.title}
                 className="step-card"
@@ -444,6 +459,7 @@ export default function QueroVender() {
                 <p>{step.description}</p>
 
               </article>
+
             );
           })}
 
@@ -466,26 +482,23 @@ export default function QueroVender() {
             e aprovação cadastral.
           </p>
 
-          <button
-            type="button"
+          <Link
+            href="/quero-vender/cadastro"
             className="seller-button"
-            disabled
-            style={{
-              opacity: 0.7,
-              cursor: "not-allowed"
-            }}
           >
-            Cadastro disponível em breve
+            Quero me cadastrar
             <ArrowRight size={20} />
-          </button>
+          </Link>
 
         </div>
 
       </section>
 
       <footer className="seller-footer">
+
         Alcance — Fortalecendo o comércio local
         de Barra da Estiva, Bahia.
+
       </footer>
 
     </main>
