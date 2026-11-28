@@ -30,7 +30,7 @@ const menus = [
   { nome: "Vendedores", icon: Store },
   { nome: "Lojas", icon: Building2 },
   { nome: "Produtos", icon: ShoppingBag },
-  { nome: "Categorias", icon: Layers },
+  { nome: "Categorias", icon: Layers, href: "/admin/categorias" },
   { nome: "Pedidos", icon: Package },
   { nome: "Entregas", icon: Truck },
   { nome: "Financeiro", icon: Wallet },
