@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
+import {
+  categoryIcons,
+  categoryIconNames,
+  getCategoryIcon,
+  getCategoryIconName
+} from "../../../lib/categoryIcons";
+
 const initialForm = {
   name: "",
   slug: "",
-  icon: "grid",
+  icon: "Grid",
   sort_order: 0,
   active: true,
 };
@@ -22,6 +29,8 @@ export default function CategoriasAdmin() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [message, setMessage] = useState("");
+
+  const PreviewIcon = getCategoryIcon(form.icon);
 
   async function loadCategories() {
     setLoading(true);
@@ -69,36 +78,45 @@ export default function CategoriasAdmin() {
 
   function newCategory() {
     setEditing(null);
+
     setForm({
       ...initialForm,
       sort_order:
-        Math.max(0, ...categories.map(c => c.sort_order || 0)) + 1,
+        Math.max(
+          0,
+          ...categories.map(c => c.sort_order || 0)
+        ) + 1,
     });
+
     setMessage("");
     setShowForm(true);
   }
 
   function editCategory(category) {
     setEditing(category.id);
+
     setForm({
       name: category.name,
       slug: category.slug,
-      icon: category.icon || "grid",
+      icon: getCategoryIconName(category.icon),
       sort_order: category.sort_order || 0,
       active: category.active,
     });
+
     setMessage("");
     setShowForm(true);
   }
 
   async function saveCategory(event) {
     event.preventDefault();
+
     if (saving) return;
 
     const payload = {
       ...form,
       name: form.name.trim(),
       slug: generateSlug(form.slug || form.name),
+      icon: getCategoryIconName(form.icon),
       sort_order: Number(form.sort_order),
     };
 
@@ -130,13 +148,18 @@ export default function CategoriasAdmin() {
 
     setShowForm(false);
     setMessage("Categoria salva com sucesso!");
+
     await loadCategories();
   }
 
   async function toggleCategory(category) {
-    const action = category.active ? "desativar" : "ativar";
+    const action = category.active
+      ? "desativar"
+      : "ativar";
 
-    if (!window.confirm(`Deseja ${action} esta categoria?`)) {
+    if (!window.confirm(
+      `Deseja ${action} esta categoria?`
+    )) {
       return;
     }
 
@@ -153,6 +176,7 @@ export default function CategoriasAdmin() {
     }
 
     setMessage("Status atualizado com sucesso!");
+
     await loadCategories();
   }
 
@@ -169,7 +193,9 @@ export default function CategoriasAdmin() {
     return matchesSearch && matchesStatus;
   });
 
-  const activeCount = categories.filter(c => c.active).length;
+  const activeCount = categories.filter(
+    c => c.active
+  ).length;
 
   if (!authorized) {
     return <p>Verificando permissões...</p>;
@@ -177,18 +203,25 @@ export default function CategoriasAdmin() {
 
   return (
     <div className="cat-admin">
+
       <div className="cat-heading">
         <div>
           <h1>Gerenciamento de categorias</h1>
-          <p>Organize as categorias do marketplace Alcance.</p>
+          <p>
+            Organize as categorias do marketplace Alcance.
+          </p>
         </div>
 
-        <button className="cat-primary" onClick={newCategory}>
+        <button
+          className="cat-primary"
+          onClick={newCategory}
+        >
           + Nova categoria
         </button>
       </div>
 
       <div className="cat-stats">
+
         <div className="cat-card">
           <span>Total de categorias</span>
           <strong>{categories.length}</strong>
@@ -201,19 +234,33 @@ export default function CategoriasAdmin() {
 
         <div className="cat-card">
           <span>Categorias inativas</span>
-          <strong>{categories.length - activeCount}</strong>
+          <strong>
+            {categories.length - activeCount}
+          </strong>
         </div>
+
       </div>
 
       {message && (
-        <p className="cat-message" role="status">{message}</p>
+        <p className="cat-message" role="status">
+          {message}
+        </p>
       )}
 
       {showForm && (
-        <form className="cat-form" onSubmit={saveCategory}>
-          <h2>{editing ? "Editar categoria" : "Nova categoria"}</h2>
+        <form
+          className="cat-form"
+          onSubmit={saveCategory}
+        >
+
+          <h2>
+            {editing
+              ? "Editar categoria"
+              : "Nova categoria"}
+          </h2>
 
           <label>Nome da categoria</label>
+
           <input
             required
             value={form.name}
@@ -227,6 +274,7 @@ export default function CategoriasAdmin() {
           />
 
           <label>Identificador (slug)</label>
+
           <input
             required
             value={form.slug}
@@ -236,16 +284,117 @@ export default function CategoriasAdmin() {
             })}
           />
 
-          <label>Ícone</label>
-          <input
-            value={form.icon}
-            onChange={e => setForm({
-              ...form,
-              icon: e.target.value,
+          <label>Selecione um ícone</label>
+
+          <div
+            role="group"
+            aria-label="Ícones disponíveis"
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fill, minmax(65px, 1fr))",
+              gap: "10px",
+              padding: "15px",
+              background: "#F4F6F8",
+              border: "1px solid #E2E8F0",
+              borderRadius: "12px",
+              maxHeight: "300px",
+              overflowY: "auto"
+            }}
+          >
+
+            {categoryIconNames.map(iconName => {
+              const Icon = categoryIcons[iconName];
+              const selected = form.icon === iconName;
+
+              return (
+                <button
+                  key={iconName}
+                  type="button"
+                  title={iconName}
+                  aria-label={iconName}
+                  aria-pressed={selected}
+                  onClick={() => setForm({
+                    ...form,
+                    icon: iconName
+                  })}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minHeight: "65px",
+                    padding: "12px",
+                    cursor: "pointer",
+                    borderRadius: "10px",
+                    background: selected
+                      ? "#FFF0E0"
+                      : "#FFFFFF",
+                    border: selected
+                      ? "2px solid #FF7900"
+                      : "1px solid #E2E8F0",
+                    color: selected
+                      ? "#FF7900"
+                      : "#082442"
+                  }}
+                >
+                  <Icon size={26} />
+                </button>
+              );
             })}
-          />
+
+          </div>
+
+          <p style={{
+            color: "#64748B",
+            fontSize: "13px",
+            margin: "8px 0"
+          }}>
+            Ícone selecionado: {form.icon}
+          </p>
+
+          <label>Prévia da categoria</label>
+
+          <div style={{
+            display: "flex",
+            justifyContent: "center",
+            padding: "20px",
+            background: "#F4F6F8",
+            borderRadius: "12px",
+            marginBottom: "15px"
+          }}>
+
+            <div style={{
+              background: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              borderRadius: "12px",
+              width: "200px",
+              minHeight: "125px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "15px",
+              padding: "20px",
+              color: "#082442",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.06)"
+            }}>
+
+              <PreviewIcon size={32} />
+
+              <strong style={{
+                fontSize: "14px",
+                textAlign: "center",
+                overflowWrap: "anywhere"
+              }}>
+                {form.name || "Nova categoria"}
+              </strong>
+
+            </div>
+
+          </div>
 
           <label>Ordem de exibição</label>
+
           <input
             type="number"
             min="0"
@@ -267,10 +416,12 @@ export default function CategoriasAdmin() {
                 active: e.target.checked,
               })}
             />
+
             Categoria ativa
           </label>
 
           <div className="cat-actions">
+
             <button
               type="button"
               className="cat-secondary"
@@ -285,14 +436,20 @@ export default function CategoriasAdmin() {
               type="submit"
               disabled={saving}
             >
-              {saving ? "Salvando..." : "Salvar categoria"}
+              {saving
+                ? "Salvando..."
+                : "Salvar categoria"}
             </button>
+
           </div>
+
         </form>
       )}
 
       <div className="cat-table-card">
+
         <div className="cat-filters">
+
           <input
             placeholder="Pesquisar categoria..."
             value={search}
@@ -314,13 +471,19 @@ export default function CategoriasAdmin() {
           >
             Atualizar
           </button>
+
         </div>
 
         {loading ? (
-          <p className="cat-empty">Carregando categorias...</p>
+          <p className="cat-empty">
+            Carregando categorias...
+          </p>
         ) : (
+
           <div className="cat-table-scroll">
+
             <table className="cat-table">
+
               <thead>
                 <tr>
                   <th>Categoria</th>
@@ -333,45 +496,87 @@ export default function CategoriasAdmin() {
               </thead>
 
               <tbody>
-                {filtered.map(category => (
-                  <tr key={category.id}>
-                    <td><strong>{category.name}</strong></td>
-                    <td>{category.slug}</td>
-                    <td>{category.icon}</td>
-                    <td>{category.sort_order}</td>
-                    <td>
-                      <span className={
-                        category.active
-                          ? "cat-active"
-                          : "cat-inactive"
-                      }>
-                        {category.active ? "Ativa" : "Inativa"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="cat-actions">
-                        <button
-                          className="cat-secondary"
-                          onClick={() => editCategory(category)}
-                        >
-                          Editar
-                        </button>
 
-                        <button
-                          className={
-                            category.active
-                              ? "cat-danger"
-                              : "cat-secondary"
-                          }
-                          onClick={() => toggleCategory(category)}
-                        >
-                          {category.active ? "Desativar" : "Ativar"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map(category => {
+                  const Icon = getCategoryIcon(
+                    category.icon
+                  );
+
+                  return (
+                    <tr key={category.id}>
+
+                      <td>
+                        <strong>{category.name}</strong>
+                      </td>
+
+                      <td>{category.slug}</td>
+
+                      <td>
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          color: "#082442"
+                        }}>
+                          <Icon size={22} />
+                          <span>
+                            {getCategoryIconName(
+                              category.icon
+                            )}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td>{category.sort_order}</td>
+
+                      <td>
+                        <span className={
+                          category.active
+                            ? "cat-active"
+                            : "cat-inactive"
+                        }>
+                          {category.active
+                            ? "Ativa"
+                            : "Inativa"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="cat-actions">
+
+                          <button
+                            className="cat-secondary"
+                            onClick={() =>
+                              editCategory(category)
+                            }
+                          >
+                            Editar
+                          </button>
+
+                          <button
+                            className={
+                              category.active
+                                ? "cat-danger"
+                                : "cat-secondary"
+                            }
+                            onClick={() =>
+                              toggleCategory(category)
+                            }
+                          >
+                            {category.active
+                              ? "Desativar"
+                              : "Ativar"}
+                          </button>
+
+                        </div>
+                      </td>
+
+                    </tr>
+                  );
+                })}
+
               </tbody>
+
             </table>
 
             {filtered.length === 0 && (
@@ -379,13 +584,17 @@ export default function CategoriasAdmin() {
                 Nenhuma categoria encontrada.
               </p>
             )}
+
           </div>
         )}
 
         <p className="cat-footer">
-          Exibindo {filtered.length} de {categories.length} categorias.
+          Exibindo {filtered.length} de{" "}
+          {categories.length} categorias.
         </p>
+
       </div>
+
     </div>
   );
 }
