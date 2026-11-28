@@ -25,17 +25,54 @@ import {
 import { supabase } from "../../lib/supabase";
 
 const menus = [
-  { nome: "Visão geral", icon: LayoutDashboard, href: "/admin" },
-  { nome: "Usuários", icon: Users, href: "/admin/usuarios" },
-  { nome: "Vendedores", icon: Store },
-  { nome: "Lojas", icon: Building2 },
-  { nome: "Produtos", icon: ShoppingBag },
-  { nome: "Categorias", icon: Layers, href: "/admin/categorias" },
-  { nome: "Pedidos", icon: Package },
-  { nome: "Entregas", icon: Truck },
-  { nome: "Financeiro", icon: Wallet },
-  { nome: "Relatórios", icon: BarChart3 },
-  { nome: "Configurações", icon: Settings }
+  {
+    nome: "Visão geral",
+    icon: LayoutDashboard,
+    href: "/admin"
+  },
+  {
+    nome: "Usuários",
+    icon: Users,
+    href: "/admin/usuarios"
+  },
+  {
+    nome: "Vendedores",
+    icon: Store,
+    href: "/admin/vendedores"
+  },
+  {
+    nome: "Lojas",
+    icon: Building2
+  },
+  {
+    nome: "Produtos",
+    icon: ShoppingBag
+  },
+  {
+    nome: "Categorias",
+    icon: Layers,
+    href: "/admin/categorias"
+  },
+  {
+    nome: "Pedidos",
+    icon: Package
+  },
+  {
+    nome: "Entregas",
+    icon: Truck
+  },
+  {
+    nome: "Financeiro",
+    icon: Wallet
+  },
+  {
+    nome: "Relatórios",
+    icon: BarChart3
+  },
+  {
+    nome: "Configurações",
+    icon: Settings
+  }
 ];
 
 export default function AdminLayout({ children }) {
@@ -138,6 +175,7 @@ export default function AdminLayout({ children }) {
           menuAberto ? "admin-sidebar-open" : ""
         }`}
       >
+
         <Link href="/admin" className="admin-brand">
           <ShoppingBag size={30} />
           Alcance
@@ -148,10 +186,12 @@ export default function AdminLayout({ children }) {
         </div>
 
         <nav className="admin-navigation">
+
           {menus.map((item) => {
             const Icon = item.icon;
 
             return item.href ? (
+
               <Link
                 key={item.nome}
                 href={item.href}
@@ -165,13 +205,20 @@ export default function AdminLayout({ children }) {
                 <Icon size={19} />
                 {item.nome}
               </Link>
+
             ) : (
-              <button key={item.nome} disabled>
+
+              <button
+                key={item.nome}
+                disabled
+              >
                 <Icon size={19} />
                 {item.nome}
               </button>
+
             );
           })}
+
         </nav>
 
         <Link href="/" className="admin-back">
@@ -215,6 +262,7 @@ export default function AdminLayout({ children }) {
         </main>
 
       </div>
+
     </div>
   );
 }
