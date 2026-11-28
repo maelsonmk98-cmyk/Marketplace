@@ -85,7 +85,32 @@ export default function CategoriasAdmin() {
         Math.max(
           0,
           ...categories.map(c => c.sort_order || 0)
-        ) + 1,
+        ) + 1,function editCategory(category) {
+  setEditing(category.id);
+
+  setForm({
+    name: category.name,
+    slug: category.slug,
+    icon: getCategoryIconName(category.icon),
+    sort_order: category.sort_order || 0,
+    active: category.active,
+  });
+
+  setMessage("");
+  setShowForm(true);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  setTimeout(() => {
+    document.querySelector(".cat-form")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }, 150);
+}
     });
 
     setMessage("");
