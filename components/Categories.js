@@ -2,108 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-
-import {
-  Smartphone,
-  Shirt,
-  Laptop,
-  Sofa,
-  Heart,
-  Dumbbell,
-  PawPrint,
-  Hammer,
-  BookOpen,
-  Refrigerator,
-  ShoppingBasket,
-  Grid,
-  Car,
-  Bike,
-  Truck,
-  Wrench,
-  Settings,
-  Watch,
-  Glasses,
-  Headphones,
-  Camera,
-  Monitor,
-  Tv,
-  Gamepad2,
-  Gift,
-  Flower2,
-  Baby,
-  ShoppingBag,
-  Footprints,
-  Briefcase,
-  Utensils,
-  Coffee,
-  Pizza,
-  Apple,
-  Cake,
-  Milk,
-  Pill,
-  Stethoscope,
-  Scissors,
-  Paintbrush,
-  Lightbulb,
-  Armchair,
-  BedDouble,
-  House,
-  Music,
-  Package,
-  Store,
-  Sprout
-} from "lucide-react";
-
-const icons = {
-  Smartphone,
-  Shirt,
-  Laptop,
-  Sofa,
-  Heart,
-  Dumbbell,
-  PawPrint,
-  Hammer,
-  BookOpen,
-  Refrigerator,
-  ShoppingBasket,
-  Grid,
-  Car,
-  Bike,
-  Truck,
-  Wrench,
-  Settings,
-  Watch,
-  Glasses,
-  Headphones,
-  Camera,
-  Monitor,
-  Tv,
-  Gamepad2,
-  Gift,
-  Flower2,
-  Baby,
-  ShoppingBag,
-  Footprints,
-  Briefcase,
-  Utensils,
-  Coffee,
-  Pizza,
-  Apple,
-  Cake,
-  Milk,
-  Pill,
-  Stethoscope,
-  Scissors,
-  Paintbrush,
-  Lightbulb,
-  Armchair,
-  BedDouble,
-  House,
-  Music,
-  Package,
-  Store,
-  Sprout
-};
+import { getCategoryIcon } from "../lib/categoryIcons";
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
@@ -123,7 +22,9 @@ export default function Categories() {
 
         setCategories(data || []);
       } catch (err) {
-        setError("Não foi possível carregar as categorias.");
+        setError(
+          "Não foi possível carregar as categorias."
+        );
       } finally {
         setLoading(false);
       }
@@ -146,13 +47,7 @@ export default function Categories() {
 
       <div className="categories">
         {categories.map((category) => {
-          const iconName = Object.keys(icons).find(
-            (key) =>
-              key.toLowerCase() ===
-              (category.icon || "").trim().toLowerCase()
-          );
-
-          const Icon = iconName ? icons[iconName] : Grid;
+          const Icon = getCategoryIcon(category.icon);
 
           return (
             <div className="card category" key={category.id}>
