@@ -15,7 +15,43 @@ import {
   BookOpen,
   Refrigerator,
   ShoppingBasket,
-  Grid
+  Grid,
+  Car,
+  Bike,
+  Truck,
+  Wrench,
+  Settings,
+  Watch,
+  Glasses,
+  Headphones,
+  Camera,
+  Monitor,
+  Tv,
+  Gamepad2,
+  Gift,
+  Flower2,
+  Baby,
+  ShoppingBag,
+  Footprints,
+  Briefcase,
+  Utensils,
+  Coffee,
+  Pizza,
+  Apple,
+  Cake,
+  Milk,
+  Pill,
+  Stethoscope,
+  Scissors,
+  Paintbrush,
+  Lightbulb,
+  Armchair,
+  BedDouble,
+  House,
+  Music,
+  Package,
+  Store,
+  Sprout
 } from "lucide-react";
 
 const icons = {
@@ -30,7 +66,43 @@ const icons = {
   BookOpen,
   Refrigerator,
   ShoppingBasket,
-  Grid
+  Grid,
+  Car,
+  Bike,
+  Truck,
+  Wrench,
+  Settings,
+  Watch,
+  Glasses,
+  Headphones,
+  Camera,
+  Monitor,
+  Tv,
+  Gamepad2,
+  Gift,
+  Flower2,
+  Baby,
+  ShoppingBag,
+  Footprints,
+  Briefcase,
+  Utensils,
+  Coffee,
+  Pizza,
+  Apple,
+  Cake,
+  Milk,
+  Pill,
+  Stethoscope,
+  Scissors,
+  Paintbrush,
+  Lightbulb,
+  Armchair,
+  BedDouble,
+  House,
+  Music,
+  Package,
+  Store,
+  Sprout
 };
 
 export default function Categories() {
@@ -74,7 +146,13 @@ export default function Categories() {
 
       <div className="categories">
         {categories.map((category) => {
-          const Icon = icons[category.icon] || Grid;
+          const iconName = Object.keys(icons).find(
+            (key) =>
+              key.toLowerCase() ===
+              (category.icon || "").trim().toLowerCase()
+          );
+
+          const Icon = iconName ? icons[iconName] : Grid;
 
           return (
             <div className="card category" key={category.id}>
