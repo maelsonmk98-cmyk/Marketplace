@@ -6,25 +6,12 @@ import {
   User,
   Truck,
   Store,
-  Smartphone,
-  Shirt,
-  Laptop,
-  Sofa,
-  Heart,
-  PawPrint,
   Menu,
   ShieldCheck,
   PackageCheck
 } from "lucide-react";
 
-const categories = [
-  { name: "Celulares", icon: Smartphone },
-  { name: "Moda", icon: Shirt },
-  { name: "Informática", icon: Laptop },
-  { name: "Casa e decoração", icon: Sofa },
-  { name: "Beleza", icon: Heart },
-  { name: "Pet Shop", icon: PawPrint }
-];
+import Categories from "../components/Categories";
 
 export default function Home() {
   return (
@@ -60,10 +47,10 @@ export default function Home() {
 
       <nav className="navigation">
         <div className="container nav-content">
-          <span className="category-menu">
+          <a className="category-menu" href="#categorias">
             <Menu size={20} />
             Todas as categorias
-          </span>
+          </a>
           <span>Ofertas do dia</span>
           <span>Lojas da cidade</span>
           <span>Mais vendidos</span>
@@ -132,18 +119,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="categorias" className="section">
-          <h2>Categorias</h2>
-
-          <div className="categories">
-            {categories.map(({ name, icon: Icon }) => (
-              <div className="card category" key={name}>
-                <Icon size={32} />
-                <span>{name}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Categories />
 
         <section className="section">
           <h2>Ofertas da cidade</h2>
