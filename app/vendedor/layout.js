@@ -29,9 +29,11 @@ const menus = [
     href: "/vendedor"
   },
   {
-    nome: "Minha loja",
-    icon: Store
-  },
+ {
+   nome: "Minha loja",
+   icon: Store,
+   href: "/vendedor/minha-loja"
+},
   {
     nome: "Meus produtos",
     icon: ShoppingBag
