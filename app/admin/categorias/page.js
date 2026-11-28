@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../../lib/supabase";
 
 import {
@@ -30,6 +30,7 @@ export default function CategoriasAdmin() {
   const [form, setForm] = useState(initialForm);
   const [message, setMessage] = useState("");
 
+  const formRef = useRef(null);
   const PreviewIcon = getCategoryIcon(form.icon);
 
   async function loadCategories() {
@@ -66,6 +67,15 @@ export default function CategoriasAdmin() {
     initialize();
   }, []);
 
+  useEffect(() => {
+    if (showForm && formRef.current) {
+      formRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [showForm, editing]);
+
   function generateSlug(value) {
     return value
       .normalize("NFD")
@@ -85,36 +95,16 @@ export default function CategoriasAdmin() {
         Math.max(
           0,
           ...categories.map(c => c.sort_order || 0)
-        ) + 1,function editCategory(category) {
-  setEditing(category.id);
-
-  setForm({
-    name: category.name,
-    slug: category.slug,
-    icon: getCategoryIconName(category.icon),
-    sort_order: category.sort_order || 0,
-    active: category.active,
-  });
-
-  setMessage("");
-  setShowForm(true);
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-  setTimeout(() => {
-    document.querySelector(".cat-form")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }, 150);
-}
+        ) + 1,
     });
 
     setMessage("");
     setShowForm(true);
+
+    formRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }
 
   function editCategory(category) {
@@ -130,6 +120,18 @@ export default function CategoriasAdmin() {
 
     setMessage("");
     setShowForm(true);
+
+    formRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    setEditing(null);
+    setForm(initialForm);
+    setMessage("");
   }
 
   async function saveCategory(event) {
@@ -150,31 +152,47 @@ export default function CategoriasAdmin() {
       return;
     }
 
-    setSaving(true);
-    setMessage("");
-
-    const query = editing
-      ? supabase
-          .from("categories")
-          .update(payload)
-          .eq("id", editing)
-      : supabase
-          .from("categories")
-          .insert(payload);
-
-    const { error } = await query.select("id").single();
-
-    setSaving(false);
-
-    if (error) {
-      setMessage(error.message);
+    if (
+      !Number.isInteger(payload.sort_order) ||
+      payload.sort_order < 0
+    ) {
+      setMessage("Informe uma ordem de exibição válida.");
       return;
     }
 
-    setShowForm(false);
-    setMessage("Categoria salva com sucesso!");
+    setSaving(true);
+    setMessage("");
 
-    await loadCategories();
+    try {
+      const query = editing
+        ? supabase
+            .from("categories")
+            .update(payload)
+            .eq("id", editing)
+        : supabase
+            .from("categories")
+            .insert(payload);
+
+      const { error } = await query
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      setShowForm(false);
+      setEditing(null);
+      setForm(initialForm);
+      setMessage("Categoria salva com sucesso!");
+
+      await loadCategories();
+
+    } catch (error) {
+      setMessage(
+        error.message || "Não foi possível salvar a categoria."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function toggleCategory(category) {
@@ -190,7 +208,9 @@ export default function CategoriasAdmin() {
 
     const { error } = await supabase
       .from("categories")
-      .update({ active: !category.active })
+      .update({
+        active: !category.active
+      })
       .eq("id", category.id)
       .select("id")
       .single();
@@ -230,6 +250,7 @@ export default function CategoriasAdmin() {
     <div className="cat-admin">
 
       <div className="cat-heading">
+
         <div>
           <h1>Gerenciamento de categorias</h1>
           <p>
@@ -238,11 +259,14 @@ export default function CategoriasAdmin() {
         </div>
 
         <button
+          type="button"
           className="cat-primary"
           onClick={newCategory}
+          disabled={saving}
         >
           + Nova categoria
         </button>
+
       </div>
 
       <div className="cat-stats">
@@ -273,9 +297,14 @@ export default function CategoriasAdmin() {
       )}
 
       {showForm && (
+
         <form
+          ref={formRef}
           className="cat-form"
           onSubmit={saveCategory}
+          style={{
+            scrollMarginTop: "100px"
+          }}
         >
 
           <h2>
@@ -333,6 +362,7 @@ export default function CategoriasAdmin() {
               const selected = form.icon === iconName;
 
               return (
+
                 <button
                   key={iconName}
                   type="button"
@@ -364,6 +394,7 @@ export default function CategoriasAdmin() {
                 >
                   <Icon size={26} />
                 </button>
+
               );
             })}
 
@@ -433,6 +464,7 @@ export default function CategoriasAdmin() {
           />
 
           <label className="cat-checkbox">
+
             <input
               type="checkbox"
               checked={form.active}
@@ -443,14 +475,21 @@ export default function CategoriasAdmin() {
             />
 
             Categoria ativa
+
           </label>
+
+          {message && (
+            <p className="cat-message" role="status">
+              {message}
+            </p>
+          )}
 
           <div className="cat-actions">
 
             <button
               type="button"
               className="cat-secondary"
-              onClick={() => setShowForm(false)}
+              onClick={closeForm}
               disabled={saving}
             >
               Cancelar
@@ -463,12 +502,15 @@ export default function CategoriasAdmin() {
             >
               {saving
                 ? "Salvando..."
-                : "Salvar categoria"}
+                : editing
+                  ? "Salvar alterações"
+                  : "Salvar categoria"}
             </button>
 
           </div>
 
         </form>
+
       )}
 
       <div className="cat-table-card">
@@ -485,14 +527,24 @@ export default function CategoriasAdmin() {
             value={status}
             onChange={e => setStatus(e.target.value)}
           >
-            <option value="all">Todos os status</option>
-            <option value="active">Ativas</option>
-            <option value="inactive">Inativas</option>
+            <option value="all">
+              Todos os status
+            </option>
+
+            <option value="active">
+              Ativas
+            </option>
+
+            <option value="inactive">
+              Inativas
+            </option>
           </select>
 
           <button
+            type="button"
             className="cat-secondary"
             onClick={loadCategories}
+            disabled={saving}
           >
             Atualizar
           </button>
@@ -500,9 +552,11 @@ export default function CategoriasAdmin() {
         </div>
 
         {loading ? (
+
           <p className="cat-empty">
             Carregando categorias...
           </p>
+
         ) : (
 
           <div className="cat-table-scroll">
@@ -523,38 +577,52 @@ export default function CategoriasAdmin() {
               <tbody>
 
                 {filtered.map(category => {
+
                   const Icon = getCategoryIcon(
                     category.icon
                   );
 
                   return (
+
                     <tr key={category.id}>
 
                       <td>
-                        <strong>{category.name}</strong>
+                        <strong>
+                          {category.name}
+                        </strong>
                       </td>
 
-                      <td>{category.slug}</td>
+                      <td>
+                        {category.slug}
+                      </td>
 
                       <td>
+
                         <div style={{
                           display: "flex",
                           alignItems: "center",
                           gap: "8px",
                           color: "#082442"
                         }}>
+
                           <Icon size={22} />
+
                           <span>
                             {getCategoryIconName(
                               category.icon
                             )}
                           </span>
+
                         </div>
+
                       </td>
 
-                      <td>{category.sort_order}</td>
+                      <td>
+                        {category.sort_order}
+                      </td>
 
                       <td>
+
                         <span className={
                           category.active
                             ? "cat-active"
@@ -564,13 +632,17 @@ export default function CategoriasAdmin() {
                             ? "Ativa"
                             : "Inativa"}
                         </span>
+
                       </td>
 
                       <td>
+
                         <div className="cat-actions">
 
                           <button
+                            type="button"
                             className="cat-secondary"
+                            disabled={saving}
                             onClick={() =>
                               editCategory(category)
                             }
@@ -579,6 +651,8 @@ export default function CategoriasAdmin() {
                           </button>
 
                           <button
+                            type="button"
+                            disabled={saving}
                             className={
                               category.active
                                 ? "cat-danger"
@@ -594,9 +668,11 @@ export default function CategoriasAdmin() {
                           </button>
 
                         </div>
+
                       </td>
 
                     </tr>
+
                   );
                 })}
 
@@ -605,12 +681,15 @@ export default function CategoriasAdmin() {
             </table>
 
             {filtered.length === 0 && (
+
               <p className="cat-empty">
                 Nenhuma categoria encontrada.
               </p>
+
             )}
 
           </div>
+
         )}
 
         <p className="cat-footer">
