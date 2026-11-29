@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 import {
   Store,
-  Image as ImageIcon,
   MapPin,
   Phone,
   Save,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../../../lib/supabase";
+import StoreImageUpload from "../../../components/StoreImageUpload";
 
 const statusLabels = {
   draft: "Em configuração",
@@ -61,6 +61,7 @@ export default function MinhaLoja() {
 
         if (ativo) {
           setLoja(data);
+
           setCategorias(
             (listaCategorias || []).filter(
               item =>
@@ -145,7 +146,12 @@ export default function MinhaLoja() {
 
       if (error) throw error;
 
-      setLoja(data);
+      setLoja(anterior => ({
+        ...data,
+        logo_url: anterior.logo_url,
+        banner_url: anterior.banner_url
+      }));
+
       setSucesso(
         "Informações salvas com sucesso!"
       );
@@ -207,51 +213,13 @@ export default function MinhaLoja() {
           margin-bottom: 22px;
         }
 
-        .store-banner {
-          height: 190px;
-          border-radius: 10px;
-          background: #E8EDF3;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-direction: column;
-          gap: 12px;
-          color: #64748B;
-          overflow: hidden;
-        }
-
-        .store-banner img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
         .store-identity {
           display: flex;
           align-items: center;
-          gap: 20px;
-          margin-top: 20px;
-        }
-
-        .store-logo {
-          width: 85px;
-          height: 85px;
-          background: #082442;
-          color: white;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 30px;
-          font-weight: 800;
-          overflow: hidden;
-          flex-shrink: 0;
-        }
-
-        .store-logo img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
+          gap: 25px;
+          margin-top: 25px;
+          padding-top: 25px;
+          border-top: 1px solid #E2E8F0;
         }
 
         .store-identity h2 {
@@ -414,16 +382,17 @@ export default function MinhaLoja() {
             padding: 0;
           }
 
+          .store-identity {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+
           .form-grid {
             grid-template-columns: 1fr;
           }
 
           .store-card {
             padding: 18px;
-          }
-
-          .store-banner {
-            height: 140px;
           }
 
           .store-heading h1 {
@@ -447,37 +416,34 @@ export default function MinhaLoja() {
 
       <section className="store-card">
 
-        <div className="store-banner">
-
-          {loja.banner_url ? (
-            <img
-              src={loja.banner_url}
-              alt="Banner da loja"
-            />
-          ) : (
-            <>
-              <ImageIcon size={38} />
-              <span>Banner da loja</span>
-            </>
-          )}
-
-        </div>
+        <StoreImageUpload
+          storeId={loja.id}
+          tipo="banner"
+          imagemAtual={loja.banner_url}
+          disabled={bloqueado}
+          onUploaded={dados =>
+            setLoja(anterior => ({
+              ...anterior,
+              banner_url: dados.banner_url
+            }))
+          }
+        />
 
         <div className="store-identity">
 
-          <div className="store-logo">
-
-            {loja.logo_url ? (
-              <img
-                src={loja.logo_url}
-                alt="Logo da loja"
-              />
-            ) : (
-              loja.name
-                ?.substring(0, 2)
-                .toUpperCase() || "AL"
-            )}
-
+          <div>
+            <StoreImageUpload
+              storeId={loja.id}
+              tipo="logo"
+              imagemAtual={loja.logo_url}
+              disabled={bloqueado}
+              onUploaded={dados =>
+                setLoja(anterior => ({
+                  ...anterior,
+                  logo_url: dados.logo_url
+                }))
+              }
+            />
           </div>
 
           <div>
@@ -494,8 +460,9 @@ export default function MinhaLoja() {
         </div>
 
         <p className="store-note">
-          O envio de logo e banner será
-          disponibilizado na próxima etapa.
+          As imagens são salvas automaticamente
+          após o envio. Para salvar os demais
+          dados, use o botão Salvar alterações.
         </p>
 
       </section>
@@ -509,12 +476,14 @@ export default function MinhaLoja() {
               size={24}
               className="section-icon"
             />
+
             <h2>Informações comerciais</h2>
           </div>
 
           <div className="form-grid">
 
             <div className="form-field">
+
               <label htmlFor="name">
                 Nome da loja *
               </label>
@@ -532,9 +501,11 @@ export default function MinhaLoja() {
                 required
                 disabled={bloqueado}
               />
+
             </div>
 
             <div className="form-field">
+
               <label htmlFor="category">
                 Categoria principal *
               </label>
@@ -551,6 +522,7 @@ export default function MinhaLoja() {
                 required
                 disabled={bloqueado}
               >
+
                 <option value="">
                   Selecione uma categoria
                 </option>
@@ -564,10 +536,13 @@ export default function MinhaLoja() {
                     {categoria.name}
                   </option>
                 ))}
+
               </select>
+
             </div>
 
             <div className="form-field full-width">
+
               <label htmlFor="description">
                 Descrição da loja
               </label>
@@ -585,6 +560,7 @@ export default function MinhaLoja() {
                   )
                 }
               />
+
             </div>
 
           </div>
@@ -594,11 +570,14 @@ export default function MinhaLoja() {
         <section className="store-card">
 
           <div className="section-title">
+
             <Phone
               size={24}
               className="section-icon"
             />
+
             <h2>Contatos comerciais</h2>
+
           </div>
 
           <div className="form-grid">
@@ -613,6 +592,7 @@ export default function MinhaLoja() {
                 className="form-field"
                 key={campo}
               >
+
                 <label htmlFor={campo}>
                   {titulo}
                 </label>
@@ -629,6 +609,7 @@ export default function MinhaLoja() {
                     )
                   }
                 />
+
               </div>
 
             ))}
@@ -640,11 +621,14 @@ export default function MinhaLoja() {
         <section className="store-card">
 
           <div className="section-title">
+
             <MapPin
               size={24}
               className="section-icon"
             />
+
             <h2>Endereço comercial</h2>
+
           </div>
 
           <div className="form-grid">
@@ -661,6 +645,7 @@ export default function MinhaLoja() {
                 className="form-field"
                 key={campo}
               >
+
                 <label htmlFor={campo}>
                   {titulo}
                 </label>
@@ -677,25 +662,32 @@ export default function MinhaLoja() {
                     )
                   }
                 />
+
               </div>
 
             ))}
 
             <div className="form-field">
-              <label>Cidade</label>
+
+              <label htmlFor="city">
+                Cidade
+              </label>
 
               <input
+                id="city"
                 value="Barra da Estiva - BA"
                 disabled
               />
+
             </div>
 
           </div>
 
           <label className="checkbox-field">
+
             <input
               type="checkbox"
-              checked={loja.has_physical_store}
+              checked={!!loja.has_physical_store}
               disabled={bloqueado}
               onChange={e =>
                 alterarCampo(
@@ -706,11 +698,13 @@ export default function MinhaLoja() {
             />
 
             Possuo estabelecimento físico
+
           </label>
 
         </section>
 
         {erro && (
+
           <div
             className="message error-message"
             role="alert"
@@ -718,9 +712,11 @@ export default function MinhaLoja() {
             <AlertCircle size={20} />
             {erro}
           </div>
+
         )}
 
         {sucesso && (
+
           <div
             className="message success-message"
             role="status"
@@ -728,6 +724,7 @@ export default function MinhaLoja() {
             <CheckCircle2 size={20} />
             {sucesso}
           </div>
+
         )}
 
         <div className="save-area">
@@ -737,11 +734,13 @@ export default function MinhaLoja() {
             className="save-button"
             disabled={bloqueado}
           >
+
             <Save size={20} />
 
             {salvando
               ? "Salvando..."
               : "Salvar alterações"}
+
           </button>
 
         </div>
