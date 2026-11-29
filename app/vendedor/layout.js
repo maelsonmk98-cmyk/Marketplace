@@ -101,12 +101,14 @@ export default function VendedorLayout({ children }) {
           return;
         }
 
-        const { data: perfil, error: perfilError } =
-          await supabase
-            .from("profiles")
-            .select("role, active")
-            .eq("id", user.id)
-            .single();
+        const {
+          data: perfil,
+          error: perfilError
+        } = await supabase
+          .from("profiles")
+          .select("role, active")
+          .eq("id", user.id)
+          .single();
 
         if (!ativo || atual !== versao) return;
 
@@ -149,9 +151,11 @@ export default function VendedorLayout({ children }) {
         if (!ativo || atual !== versao) return;
 
         setAutorizado(false);
+
         setErro(
           "Não foi possível verificar seu acesso."
         );
+
         setLoading(false);
       }
     }
@@ -171,8 +175,8 @@ export default function VendedorLayout({ children }) {
 
     return () => {
       ativo = false;
-
       listener.subscription.unsubscribe();
+    };
 
   }, [router, pathname]);
 
