@@ -106,6 +106,11 @@ export default function MinhaLoja() {
     setErro("");
     setSucesso("");
 
+    if (loja.status === "suspended") {
+      setErro("Sua loja está suspensa.");
+      return;
+    }
+
     if (!loja.name?.trim()) {
       setErro("Informe o nome da loja.");
       return;
@@ -113,11 +118,6 @@ export default function MinhaLoja() {
 
     if (!loja.category_id) {
       setErro("Selecione uma categoria.");
-      return;
-    }
-
-    if (loja.status === "suspended") {
-      setErro("Sua loja está suspensa.");
       return;
     }
 
@@ -243,6 +243,79 @@ export default function MinhaLoja() {
           font-weight: 700;
         }
 
+        .store-status.active {
+          background: #DCFCE7;
+          color: #166534;
+        }
+
+        .store-status.inactive {
+          background: #E2E8F0;
+          color: #475569;
+        }
+
+        .store-status.suspended {
+          background: #FEE2E2;
+          color: #991B1B;
+        }
+
+        .store-status.draft {
+          background: #FFF0E0;
+          color: #B45309;
+        }
+
+        .store-admin-alert {
+          display: flex;
+          align-items: flex-start;
+          gap: 15px;
+          padding: 22px;
+          border-radius: 12px;
+          margin-bottom: 24px;
+          border: 1px solid;
+          line-height: 1.6;
+        }
+
+        .store-admin-alert.suspended {
+          background: #FEF2F2;
+          border-color: #FECACA;
+          color: #991B1B;
+        }
+
+        .store-admin-alert.inactive {
+          background: #F1F5F9;
+          border-color: #CBD5E1;
+          color: #475569;
+        }
+
+        .store-admin-alert.draft {
+          background: #FFF7ED;
+          border-color: #FED7AA;
+          color: #9A3412;
+        }
+
+        .store-admin-alert h3 {
+          margin: 0 0 8px;
+          font-size: 18px;
+        }
+
+        .store-admin-alert p {
+          margin: 8px 0;
+          font-size: 14px;
+        }
+
+        .store-admin-alert :global(svg) {
+          flex-shrink: 0;
+        }
+
+        .suspension-reason {
+          background: #FFFFFF;
+          border: 1px solid #FECACA;
+          border-radius: 8px;
+          padding: 14px;
+          margin: 15px 0;
+          overflow-wrap: anywhere;
+          white-space: pre-wrap;
+        }
+
         .section-title {
           display: flex;
           align-items: center;
@@ -311,6 +384,7 @@ export default function MinhaLoja() {
         .form-field select:disabled,
         .form-field textarea:disabled {
           background: #F4F6F8;
+          cursor: not-allowed;
         }
 
         .checkbox-field {
@@ -337,6 +411,7 @@ export default function MinhaLoja() {
         .save-area {
           display: flex;
           justify-content: flex-end;
+          margin-bottom: 20px;
         }
 
         .save-button {
@@ -403,6 +478,11 @@ export default function MinhaLoja() {
           .save-button {
             width: 100%;
           }
+
+          .store-admin-alert {
+            padding: 16px;
+            gap: 10px;
+          }
         }
       `}</style>
 
@@ -414,6 +494,95 @@ export default function MinhaLoja() {
           da sua loja na Alcance.
         </p>
       </div>
+
+      {loja.status === "suspended" && (
+        <div
+          className="store-admin-alert suspended"
+          role="alert"
+        >
+          <AlertCircle size={28} />
+
+          <div>
+            <h3>Sua loja está suspensa</h3>
+
+            <p>
+              Sua loja foi suspensa pela
+              administração da Alcance.
+            </p>
+
+            <div className="suspension-reason">
+              <strong>
+                Motivo da suspensão:
+              </strong>
+
+              <p>
+                {loja.suspension_reason?.trim() ||
+                  "Motivo não informado pela administração."}
+              </p>
+            </div>
+
+            <p>
+              As alterações cadastrais estão
+              bloqueadas enquanto sua loja
+              estiver suspensa.
+            </p>
+
+            <p>
+              Entre em contato com a administração
+              da Alcance para regularizar sua
+              situação.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {loja.status === "inactive" && (
+        <div className="store-admin-alert inactive">
+          <AlertCircle size={28} />
+
+          <div>
+            <h3>Sua loja está inativa</h3>
+
+            <p>
+              A publicação da sua loja foi
+              desativada pela administração
+              da Alcance.
+            </p>
+
+            <p>
+              Você pode continuar atualizando
+              suas informações comerciais e
+              horários de funcionamento.
+            </p>
+
+            <p>
+              Entre em contato com a administração
+              para solicitar a reativação.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {loja.status === "draft" && (
+        <div className="store-admin-alert draft">
+          <AlertCircle size={28} />
+
+          <div>
+            <h3>Sua loja está em configuração</h3>
+
+            <p>
+              Complete suas informações comerciais,
+              adicione sua logo, banner e configure
+              seus horários de funcionamento.
+            </p>
+
+            <p>
+              Sua loja aguarda publicação pela
+              administração da Alcance.
+            </p>
+          </div>
+        </div>
+      )}
 
       <section className="store-card">
 
@@ -452,7 +621,9 @@ export default function MinhaLoja() {
 
             <p>Barra da Estiva - BA</p>
 
-            <span className="store-status">
+            <span
+              className={`store-status ${loja.status}`}
+            >
               {statusLabels[loja.status] ||
                 loja.status}
             </span>
@@ -461,9 +632,9 @@ export default function MinhaLoja() {
         </div>
 
         <p className="store-note">
-          As imagens são salvas automaticamente
-          após o envio. Para salvar os demais
-          dados, use o botão Salvar alterações.
+          {loja.status === "suspended"
+            ? "A visualização das imagens está disponível, mas alterações estão bloqueadas durante a suspensão."
+            : "As imagens são salvas automaticamente após o envio. Para salvar os demais dados, use o botão Salvar alterações."}
         </p>
 
       </section>
@@ -738,15 +909,17 @@ export default function MinhaLoja() {
 
             <Save size={20} />
 
-            {salvando
-              ? "Salvando..."
-              : "Salvar alterações"}
+            {loja.status === "suspended"
+              ? "Alterações bloqueadas"
+              : salvando
+                ? "Salvando..."
+                : "Salvar alterações"}
 
           </button>
 
         </div>
 
-            </form>
+      </form>
 
       <StoreHours
         storeId={loja.id}
