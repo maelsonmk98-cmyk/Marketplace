@@ -169,21 +169,10 @@ export default function VendedorLayout({ children }) {
         }
       );
 
-    window.addEventListener(
-      "focus",
-      verificarAcesso
-    );
-
     return () => {
       ativo = false;
 
       listener.subscription.unsubscribe();
-
-      window.removeEventListener(
-        "focus",
-        verificarAcesso
-      );
-    };
 
   }, [router, pathname]);
 
