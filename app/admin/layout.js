@@ -42,7 +42,8 @@ const menus = [
   },
   {
     nome: "Lojas",
-    icon: Building2
+    icon: Building2,
+    href: "/admin/lojas"
   },
   {
     nome: "Produtos",
