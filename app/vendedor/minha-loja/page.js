@@ -13,6 +13,7 @@ import {
 
 import { supabase } from "../../../lib/supabase";
 import StoreImageUpload from "../../../components/StoreImageUpload";
+import StoreHours from "../../../components/StoreHours";
 
 const statusLabels = {
   draft: "Em configuração",
@@ -745,7 +746,12 @@ export default function MinhaLoja() {
 
         </div>
 
-      </form>
+            </form>
+
+      <StoreHours
+        storeId={loja.id}
+        disabled={bloqueado}
+      />
 
     </div>
   );
