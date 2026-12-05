@@ -1567,3 +1567,9 @@ footer small {
     width: 100%;
   }
 }
+
+/* Navegação móvel da vitrine */
+.alcance-mobile-nav { display:none; }
+.header a:focus-visible,.navigation a:focus-visible,.alcance-mobile-nav a:focus-visible,.search-bar:focus-within {outline: 3px solid #FF7900;outline-offset:3px;}
+@media(max-width:600px){.alcance-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:900;display:flex;justify-content:space-around;background:#082442;color:white;padding:10px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #08244222;}.alcance-mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:60px;}.alcance-mobile-nav svg{color:#FF7900;}body:has(.alcance-mobile-nav){padding-bottom:calc(75px + env(safe-area-inset-bottom));}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.category{transition:none}.category:hover{transform:none}}
