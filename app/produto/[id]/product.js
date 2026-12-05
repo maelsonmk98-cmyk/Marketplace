@@ -64,6 +64,7 @@ export default function ProductDetail({ product, photos }) {
         )}
         <p>{product.temporarily_closed ? "Loja temporariamente fechada" : variant?.available ? "Disponível" : "Indisponível no momento"}</p>
         {(product.delivery || product.pickup) && <p>{[product.delivery && "Entrega local", product.pickup && "Retirada na loja"].filter(Boolean).join(" · ")}</p>}
+        {product.pickup && product.pickup_address && <p><strong>Endereço de retirada</strong><br />{product.pickup_address}</p>}
         {variant?.available && (
           <form className="commerce-form" onSubmit={add}>
             <label>Quantidade<input type="number" name="quantity" required min="1" max="99" step="1" defaultValue="1" /></label>

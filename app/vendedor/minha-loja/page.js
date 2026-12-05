@@ -121,6 +121,11 @@ export default function MinhaLoja() {
       return;
     }
 
+    if (loja.pickup_enabled && [loja.address, loja.address_number, loja.neighborhood].some(value => !value?.trim())) {
+      setErro("Preencha rua, número e bairro para oferecer retirada na loja.");
+      return;
+    }
+
     setSalvando(true);
 
     try {
@@ -133,6 +138,8 @@ export default function MinhaLoja() {
           phone: loja.phone,
           whatsapp: loja.whatsapp,
           instagram: loja.instagram,
+          delivery_enabled: Boolean(loja.delivery_enabled),
+          pickup_enabled: Boolean(loja.pickup_enabled),
           address: loja.address,
           address_number: loja.address_number,
           complement: loja.complement,
@@ -802,6 +809,14 @@ export default function MinhaLoja() {
             <h2>Endereço comercial</h2>
 
           </div>
+
+          <div className="commerce-actions">
+            <label><input type="checkbox" checked={Boolean(loja.delivery_enabled)} disabled={bloqueado}
+              onChange={e => alterarCampo("delivery_enabled", e.target.checked)} /> Oferecer entrega</label>
+            <label><input type="checkbox" checked={Boolean(loja.pickup_enabled)} disabled={bloqueado}
+              onChange={e => alterarCampo("pickup_enabled", e.target.checked)} /> Oferecer retirada neste endereço</label>
+          </div>
+          <p>Ao habilitar a retirada, o endereço comercial aparece nos produtos que aceitam essa modalidade.</p>
 
           <div className="form-grid">
 

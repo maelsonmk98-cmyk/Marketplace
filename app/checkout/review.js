@@ -83,7 +83,9 @@ export default function CheckoutReview() {
         <section className="card catalog-card-text" aria-label="Resumo da compra">
           <h2>Total estimado</h2>
           <ul>{current.items.map((item) => (
-            <li key={item.id}>{item.quantity} × {item.product_name} · {item.variant_name} · {item.store_name} · {money.format(item.unit_price)} por unidade</li>
+            <li key={item.id}>{item.quantity} × {item.product_name} · {item.variant_name} · {item.store_name} · {money.format(item.unit_price)} por unidade
+              {item.pickup_address && <p>Retirada em {item.pickup_address}</p>}
+            </li>
           ))}</ul>
           <dl className="checkout-totals">
             <dt>Subtotal</dt><dd>{money.format(current.subtotal)}</dd>
