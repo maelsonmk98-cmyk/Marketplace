@@ -38,7 +38,19 @@ Deno.serve(async req=>{
     body:JSON.stringify({client_id:id,client_secret:secret,code,grant_type:"authorization_code",redirect_uri:callback,test_token:true})});
    if(!exchange.ok) return reply({error:"O Mercado Pago recusou a autorização."},400);
    const token=await exchange.json();
-   if (!isPreviewCredential(token)) return reply({error:"A conta autorizada no Mercado Pago não foi reconhecida como vendedora de teste. Confira se está usando seller Test User."},400);
+   if (!isPreviewCredential(token)) {
+     if (!token.access_token) return reply({error:"O Mercado Pago não enviou a credencial de autorização."},502);
+     const profileResponse=await fetch("https://api.mercadopago.com/users/me",{
+       headers:{Authorization:"Bearer "+token.access_token},cache:"no-store"
+     });
+     if (!profileResponse.ok) return reply({error:"Não foi possível confirmar o titular da credencial no Mercado Pago (HTTP "+profileResponse.status+")."},502);
+     const profile=await profileResponse.json();
+     if (String(profile.id)!==previewSellerId) {
+       const suffix=String(profile.id??"").replace(/[^0-9]/g,"").slice(-4);
+       return reply({error:"O Mercado Pago identificou a conta autorizada com final "+(suffix || "indisponível")+". A conta de vendedor deste teste termina em 6748."},409);
+     }
+     token.user_id=previewSellerId;
+   }
    const {error}=await db.rpc("save_mp_store_account",{p_store:attempt.store_id,p_seller:attempt.seller_id,p_merchant:String(token.user_id),p_token:JSON.stringify(token)});
    if(error) return reply({error:"Não foi possível vincular a conta."},409);
    return reply({connected:true});
