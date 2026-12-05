@@ -1,145 +1,129 @@
+import Image from "next/image";
+import Link from "next/link";
 import {
-  ShoppingBag,
-  Search,
+  ArrowRight,
+  Compass,
   MapPin,
-  ShoppingCart,
-  Truck,
+  ShoppingBag,
   Store,
-  Menu,
-  ShieldCheck,
-  PackageCheck
+  Tag,
 } from "lucide-react";
 
 import Categories from "../components/Categories";
 import UserMenu from "../components/UserMenu";
+import styles from "./home.module.css";
+
+export const metadata = {
+  title: "Alcance | Comércio local em Barra da Estiva",
+  description:
+    "Explore as categorias da Alcance e conheça a vitrine digital do comércio local de Barra da Estiva, Bahia.",
+};
+
+function Brand() {
+  return (
+    <Link className={styles.brand} href="/" aria-label="Alcance, início">
+      <span className={styles.brandMark}><ShoppingBag size={22} aria-hidden="true" /></span>
+      Alcance
+    </Link>
+  );
+}
+
+const steps = [
+  {
+    icon: Compass,
+    title: "Explore as categorias",
+    text: "Veja os segmentos que já fazem parte da Alcance.",
+  },
+  {
+    icon: Store,
+    title: "Conheça o comércio local",
+    text: "A vitrine de lojas e produtos está sendo preparada para Barra da Estiva.",
+  },
+  {
+    icon: Tag,
+    title: "Cadastre sua loja",
+    text: "Se você vende na cidade, envie seu cadastro comercial pelo site.",
+  },
+];
 
 export default function Home() {
   return (
-    <>
-      <header className="header">
-        <div className="container header-content">
-          <div className="brand">
-            <ShoppingBag size={38} />
-            <span>Alcance</span>
-          </div>
-
-          <div className="location">
-            <MapPin size={19} />
-            Barra da Estiva - BA
-          </div>
-
-          <div className="search-bar">
-            <input
-              placeholder="Buscar produtos, lojas e marcas..."
-              aria-label="Buscar produtos"
-            />
-            <button aria-label="Pesquisar">
-              <Search size={23} />
-            </button>
-          </div>
-
-                    <div className="header-actions">
-            <UserMenu />
-            <ShoppingCart size={25} />
-          </div>
+    <div className={styles.home}>
+      <a className={styles.skip} href="#conteudo">Ir para o conteúdo</a>
+      <header className={styles.header}>
+        <div className={`${styles.shell} ${styles.headerRow}`}>
+          <Brand />
+          <span className={styles.location}>
+            <MapPin size={16} aria-hidden="true" /> Barra da Estiva, BA
+          </span>
+          <nav className={styles.nav} aria-label="Navegação principal">
+            <a href="#categorias">Categorias</a>
+            <a href="#como-funciona">Como funciona</a>
+            <Link href="/quero-vender">Quero vender</Link>
+          </nav>
+          <div className={styles.account}><UserMenu /></div>
         </div>
       </header>
 
-      <nav className="navigation">
-        <div className="container nav-content">
-          <a className="category-menu" href="#categorias">
-            <Menu size={20} />
-            Todas as categorias
-          </a>
-          <span>Ofertas do dia</span>
-          <span>Lojas da cidade</span>
-          <span>Mais vendidos</span>
-          <span>Como funciona</span>
-        </div>
-      </nav>
-
-      <main className="container">
-        <section className="hero">
-          <div className="hero-text">
-            <span className="hero-label">
-              SEU MARKETPLACE LOCAL
-            </span>
-
-            <h1>
-              Compre no <strong>comércio local</strong>
-              {" "}de Barra da Estiva
-            </h1>
-
-            <p>
-              Diversas lojas da nossa cidade,
-              com entrega no mesmo dia.
-            </p>
-
-            <a className="btn-primary" href="#categorias">
-              Explorar categorias
+      <main className={styles.shell} id="conteudo">
+        <section className={styles.hero} aria-labelledby="titulo-inicial">
+          <div className={styles.heroText}>
+            <p className={styles.eyebrow}><MapPin size={16} aria-hidden="true" /> Feito para Barra da Estiva</p>
+            <h1 id="titulo-inicial">O comércio da cidade <em>ao seu alcance.</em></h1>
+            <p>Conheça as categorias da nossa vitrine e acompanhe a chegada das lojas locais à Alcance.</p>
+            <a className={styles.primary} href="#categorias">
+              Explorar categorias <ArrowRight size={18} aria-hidden="true" />
             </a>
           </div>
-
-          <div className="hero-art">
-            <ShoppingBag size={150} strokeWidth={1.3} />
-          </div>
-        </section>
-
-        <section className="benefits">
-          <div className="card benefit">
-            <Truck />
-            <div>
-              <strong>Entrega no mesmo dia</strong>
-              <p>Compre e receba hoje</p>
-            </div>
-          </div>
-
-          <div className="card benefit">
-            <Store />
-            <div>
-              <strong>Comércio local</strong>
-              <p>Lojas da nossa cidade</p>
-            </div>
-          </div>
-
-          <div className="card benefit">
-            <ShieldCheck />
-            <div>
-              <strong>Compra com confiança</strong>
-              <p>Valorizando o comércio local</p>
-            </div>
-          </div>
-
-          <div className="card benefit">
-            <PackageCheck />
-            <div>
-              <strong>Retire na loja</strong>
-              <p>Sem custo adicional</p>
-            </div>
+          <div className={styles.heroImage}>
+            <Image
+              src="/vitrine/mercado-local.webp"
+              alt="Comerciante arrumando frutas em uma banca de mercado"
+              fill
+              preload
+              sizes="(max-width: 700px) 100vw, (max-width: 1200px) 54vw, 650px"
+            />
           </div>
         </section>
 
         <Categories />
 
-        <section className="section">
-          <h2>Ofertas da cidade</h2>
-
-          <div className="card empty-state">
-            <ShoppingBag size={48} />
-            <h3>Em breve, novidades!</h3>
-            <p>
-              Estamos preparando as melhores ofertas
-              do comércio de Barra da Estiva.
-            </p>
+        <section id="como-funciona" className={styles.about} aria-labelledby="titulo-como-funciona">
+          <h2 id="titulo-como-funciona">Como funciona a Alcance</h2>
+          <div className={styles.steps}>
+            {steps.map(({ icon: Icon, title, text }) => (
+              <article key={title} className={styles.step}>
+                <Icon size={24} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
           </div>
+        </section>
+
+        <section className={styles.seller} aria-labelledby="titulo-vender">
+          <Store size={28} aria-hidden="true" />
+          <div>
+            <h2 id="titulo-vender">Tem uma loja em Barra da Estiva?</h2>
+            <p>Cadastre seu negócio para participar da vitrine da cidade.</p>
+          </div>
+          <Link href="/quero-vender" className={styles.secondary}>
+            Quero vender <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </section>
       </main>
 
-      <footer>
-        <strong>Alcance</strong>
-        <p>O comércio da sua cidade ao seu alcance.</p>
-        <small>Barra da Estiva - BA</small>
+      <footer className={styles.footer}>
+        <div className={`${styles.shell} ${styles.footerRow}`}>
+          <Brand />
+          <nav aria-label="Navegação do rodapé">
+            <a href="#categorias">Categorias</a>
+            <a href="#como-funciona">Como funciona</a>
+            <Link href="/quero-vender">Quero vender</Link>
+          </nav>
+          <span><MapPin size={16} aria-hidden="true" /> Barra da Estiva, Bahia</span>
+        </div>
       </footer>
-    </>
+    </div>
   );
 }
