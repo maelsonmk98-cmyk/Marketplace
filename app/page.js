@@ -51,10 +51,10 @@ export default function Home() {
             <Menu size={20} />
             Todas as categorias
           </a>
-          <span>Ofertas do dia</span>
-          <span>Lojas da cidade</span>
-          <span>Mais vendidos</span>
-          <span>Como funciona</span>
+          <a href="#ofertas">Ofertas do dia</a>
+          <a href="#lojas">Lojas da cidade</a>
+          <a href="#mais-vendidos">Mais vendidos</a>
+          <a href="#como-funciona">Como funciona</a>
         </div>
       </nav>
 
@@ -85,7 +85,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="benefits">
+        <section className="benefits" id="como-funciona">
           <div className="card benefit">
             <Truck />
             <div>
@@ -121,7 +121,7 @@ export default function Home() {
 
         <Categories />
 
-        <section className="section">
+        <section className="section" id="ofertas">
           <h2>Ofertas da cidade</h2>
 
           <div className="card empty-state">
@@ -133,12 +133,29 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <section className="section" id="lojas">
+          <h2>Lojas da cidade</h2>
+          <div className="card empty-state"><Store size={40} /><h3>Conheça o comércio local</h3><p>As lojas publicadas serão disponibilizadas no catálogo.</p></div>
+        </section>
+        <section className="section" id="mais-vendidos">
+          <h2>Mais vendidos</h2>
+          <div className="card empty-state"><PackageCheck size={40} /><p>Os destaques serão exibidos conforme as vendas reais.</p></div>
+        </section>
+        <section className="section" id="novidades">
+          <h2>Novidades</h2>
+          <div className="card empty-state"><ShoppingBag size={40} /><p>Acompanhe os próximos lançamentos dos comerciantes da cidade.</p></div>
+        </section>
+        <section className="card benefit" style={{marginBottom:24,flexWrap:"wrap"}}>
+          <Store size={36} />
+          <div style={{flex:1}}><h2>Venda na Alcance</h2><p>Faça parte do comércio digital de Barra da Estiva.</p></div>
+          <a className="btn-primary" href="/cadastro">Crie sua conta</a>
+        </section>
       </main>
 
       <footer>
         <strong>Alcance</strong>
         <p>O comércio da sua cidade ao seu alcance.</p>
-        <small>Barra da Estiva - BA</small>
+        <small>Barra da Estiva - BA</small><nav aria-label="Links do rodapé" style={{display:"flex",justifyContent:"center",gap:20,flexWrap:"wrap",marginTop:20}}><a href="#categorias">Categorias</a><a href="#ofertas">Ofertas</a><a href="#lojas">Lojas</a><a href="#como-funciona">Como funciona</a><a href="/login">Entrar</a><a href="/cadastro">Cadastrar</a></nav>
       </footer>
     </>
   );
