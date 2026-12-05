@@ -53,7 +53,8 @@ export default function Login() {
         throw new Error("Sua conta está desativada.");
       }
 
-      router.replace("/");
+      const checkout = new URLSearchParams(window.location.search).get("checkout");
+      router.replace(checkout ? "/checkout?" + new URLSearchParams(checkout).toString() : "/");
       router.refresh();
 
     } catch (error) {
