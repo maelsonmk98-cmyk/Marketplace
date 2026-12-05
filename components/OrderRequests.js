@@ -8,7 +8,7 @@ import { supabase } from "../lib/supabase";
 
 const labels = {pending:"Aguardando a loja", accepted:"Aceita · aguardando pagamento", declined:"Recusada pela loja", cancelled:"Cancelada pelo cliente"};
 
-export default function OrderRequests({ mode, paymentId }) {
+export default function OrderRequests({ mode, paymentId, testCheckout = false }) {
   const user = useBuyer();
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -43,6 +43,25 @@ export default function OrderRequests({ mode, paymentId }) {
     const timer = setInterval(() => { if (!document.hidden) load(); },20000);
     return () => { active=false; clearInterval(timer); };
   },[user,mode,paymentId,page,version]);
+
+  async function pay(id) {
+    setBusy(true);
+    setError("");
+    try {
+      const {data:{session}} = await supabase.auth.getSession();
+      if (!session) throw new Error();
+      const response = await fetch("/api/pagamento", {
+        method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token},
+        body:JSON.stringify({id})
+      });
+      if (!response.ok) throw new Error();
+      const {url} = await response.json();
+      window.location.assign(url);
+    } catch {
+      setError("Não foi possível abrir o pagamento de teste. Atualize o pedido e tente novamente.");
+      setBusy(false);
+    }
+  }
 
   async function decide(id,action,reason=null) {
     setBusy(true);
@@ -80,7 +99,7 @@ export default function OrderRequests({ mode, paymentId }) {
         <button disabled={busy} value="declined">Recusar solicitação</button>
       </form>}
       {mode==="buyer" && r.status==="accepted" && (paymentId
-        ? <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
+        ? testCheckout ? <button className="btn-primary" disabled={busy} onClick={()=>pay(r.id)}>Pagar no Mercado Pago (teste)</button> : <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
         : <Link className="btn-primary" href={`/pedidos/${r.id}/pagamento`}>Ver etapa de pagamento</Link>)}
       {paymentId && r.status!=="accepted" && <p>Pagamento indisponível para esta solicitação.</p>}
       {mode==="buyer" && ["accepted","pending"].includes(r.status) && <div><button disabled={busy} onClick={()=>{if(window.confirm("Cancelar esta solicitação?")) decide(r.id,"cancelled");}}>Cancelar solicitação</button></div>}
