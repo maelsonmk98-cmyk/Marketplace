@@ -1,0 +1,1 @@
+REVOKE ALL PRIVILEGES ON TABLE public.categories, public.cities FROM anon, authenticated, PUBLIC; GRANT SELECT ON TABLE public.categories, public.cities TO anon, authenticated; GRANT INSERT, UPDATE ON TABLE public.categories TO authenticated;
