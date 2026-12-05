@@ -58,7 +58,8 @@ const menus = [
   },
   {
     nome: "Pedidos",
-    icon: Package
+    icon: Package,
+    href: "/admin/pedidos"
   },
   {
     nome: "Entregas",

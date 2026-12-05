@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useBuyer } from "../../lib/buyer";
 import { money } from "../../lib/catalog";
-import { useCart } from "../../lib/cart";
+import { clearSubmittedCart, useCart } from "../../lib/cart";
 import { supabase } from "../../lib/supabase";
 
 export default function CheckoutReview() {
@@ -15,6 +15,7 @@ export default function CheckoutReview() {
   const [addresses, setAddresses] = useState(null);
   const [addressError, setAddressError] = useState(false);
   const [result, setResult] = useState(null);
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const key = JSON.stringify([user?.id, method, addressId, cart]);
@@ -52,6 +53,33 @@ export default function CheckoutReview() {
     }
   }
 
+  async function submit() {
+    if (busy || result?.key !== key) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const storageKey = "alcance-request-" + user.id;
+      let attempt = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (!attempt || attempt.key !== key) {
+        attempt = { key, batch: crypto.randomUUID() };
+        localStorage.setItem(storageKey, JSON.stringify(attempt));
+      }
+      const { error } = await supabase.rpc("submit_requests", {
+        p_batch: attempt.batch, p_method: method, p_address: method === "delivery" ? addressId : null,
+        p_items: cart.map(item => ({ variant_id: item.variantId, quantity: item.quantity })),
+        p_quote: result.quote,
+      });
+      if (error) throw error;
+      setSent(true);
+      clearSubmittedCart(cart);
+      localStorage.removeItem(storageKey);
+    } catch (error) {
+      setMessage(error.code === "P0001" ? error.message : "Não foi possível confirmar o envio. Consulte Meus pedidos ou tente novamente.");
+    } finally { setBusy(false); }
+  }
+
+  if (sent) return <section className="card catalog-card-text"><h2>Solicitação enviada</h2>
+    <p>Acompanhe a resposta de cada loja em Meus pedidos.</p><Link href="/pedidos">Ver meus pedidos</Link></section>;
   if (user === undefined) return <p role="status">Verificando sua conta…</p>;
   if (!cart.length) return <p className="card empty-state">Seu carrinho está vazio. <Link href="/catalogo">Explorar o catálogo</Link></p>;
   if (!user) return <Link className="btn-primary" href="/login">Entrar para revisar a compra</Link>;
@@ -93,7 +121,8 @@ export default function CheckoutReview() {
             <dt>{method === "delivery" ? "Entrega" : "Retirada"}</dt><dd>{money.format(current.delivery_fee)}</dd>
             <dt>Total</dt><dd><strong>{money.format(current.total)}</strong></dd>
           </dl>
-          <p>Prévia calculada com os preços e o estoque atuais. Os pagamentos ainda estão indisponíveis.</p>
+          <p>Cada loja vai receber os itens dela e poderá aceitar ou recusar. O envio é gratuito. O pagamento online ainda está indisponível.</p>
+          <button type="button" className="btn-primary" disabled={busy} onClick={submit}>Enviar solicitação à loja</button>
         </section>
       )}
     </>

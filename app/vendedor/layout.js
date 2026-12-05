@@ -44,8 +44,9 @@ const menus = [
     href: "/vendedor/produtos#estoque"
   },
   {
-    nome: "Pedidos",
-    icon: Package
+    nome: "Solicitações",
+    icon: Package,
+    href: "/vendedor/solicitacoes"
   },
   {
     nome: "Entregas",

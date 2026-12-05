@@ -1,3 +1,6 @@
+import OrderRequests from "../../components/OrderRequests";
 import Link from "next/link";
-export const metadata = { title: "Meus pedidos | Alcance" };
-export default function Page(){return <main className="container"><section className="section"><h1>Meus pedidos</h1><div className="card empty-state" style={{marginTop:20}}><p>O acompanhamento de compras estará disponível quando o sistema de pedidos for ativado.</p><Link href="/" className="btn-primary">Voltar ao marketplace</Link></div></section></main>;}
+
+export default function Page() {
+  return <section className="container section commerce-page"><Link href="/">Início da Alcance</Link><h1>Meus pedidos</h1><OrderRequests mode="buyer" /></section>;
+}

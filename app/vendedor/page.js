@@ -26,7 +26,7 @@ const indicadores = [
     icon: Wallet
   },
   {
-    titulo: "Pedidos recebidos",
+    titulo: "Solicitações pendentes",
     valor: "—",
     icon: Package
   },
@@ -43,6 +43,7 @@ const indicadores = [
 ];
 
 export default function VendedorDashboard() {
+  const [counts, setCounts] = useState({});
   const [empresa, setEmpresa] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
@@ -70,8 +71,16 @@ export default function VendedorDashboard() {
 
         if (error) throw error;
 
-        if (ativo) {
-          setEmpresa(data);
+        if (ativo) setEmpresa(data);
+        const store = await supabase.from("stores").select("id").eq("seller_id", user.id).maybeSingle();
+        if (!store.error && store.data) {
+          const [products, requests] = await Promise.all([
+            supabase.from("products").select("id", { head: true, count: "exact" })
+              .eq("store_id", store.data.id).eq("status", "active").eq("moderation_status", "approved"),
+            supabase.from("order_requests").select("id", { head: true, count: "exact" })
+              .eq("store_id", store.data.id).eq("status", "pending")
+          ]);
+          if (ativo) setCounts({ "Produtos ativos": products.count, "Solicitações pendentes": requests.count });
         }
 
       } catch (error) {
@@ -413,11 +422,11 @@ export default function VendedorDashboard() {
               </span>
 
               <strong className="indicator-value">
-                {item.valor}
+                {counts[item.titulo] ?? item.valor}
               </strong>
 
               <span className="indicator-period">
-                Disponível em breve
+                {item.titulo === "Solicitações pendentes" ? <Link href="/vendedor/solicitacoes">Ver solicitações</Link> : item.titulo === "Produtos ativos" ? <Link href="/vendedor/produtos">Ver produtos</Link> : "Disponível em breve"}
               </span>
 
             </article>
@@ -574,9 +583,7 @@ export default function VendedorDashboard() {
 
             </div>
 
-            <span className="pending">
-              Em breve
-            </span>
+            <Link className="pending" href="/vendedor/minha-loja">Configurar loja</Link>
 
           </div>
 
