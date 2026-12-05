@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, PackageSearch } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { getCategoryIcon } from "../lib/categoryIcons";
 import styles from "../app/home.module.css";
@@ -12,7 +14,9 @@ function normalizeSearch(value) {
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
-  const [query, setQuery] = useState("");
+  const params = useSearchParams();
+  const query = (params.get("categoria") ?? "").slice(0, 100);
+  const selected = params.get("segmento");
   const [status, setStatus] = useState("loading");
   const [request, setRequest] = useState(0);
 
@@ -44,6 +48,7 @@ export default function Categories() {
 
   const term = normalizeSearch(query);
   const visible = categories.filter((category) => normalizeSearch(category.name).includes(term));
+  const active = categories.find((category) => category.id === selected);
 
   function retry() {
     setStatus("loading");
@@ -53,21 +58,8 @@ export default function Categories() {
   return (
     <section id="categorias" className={styles.catalog} aria-labelledby="titulo-categorias">
       <div className={styles.sectionHeader}>
-        <div>
-          <h2 id="titulo-categorias">Explore as categorias</h2>
-          <p>Encontre os segmentos do comércio da cidade.</p>
-        </div>
-        <label className={styles.search}>
-          <Search size={19} aria-hidden="true" />
-          <span className={styles.visuallyHidden}>Buscar categorias</span>
-          <input
-            type="search"
-            placeholder="Buscar categorias"
-            autoComplete="off"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
+        <h2 id="titulo-categorias">Compre por categoria</h2>
+        {(term || active) && <Link href="/#categorias" className={styles.textLink}>Ver todas</Link>}
       </div>
 
       {status === "loading" && <p className={styles.notice} role="status">Carregando categorias…</p>}
@@ -91,13 +83,33 @@ export default function Categories() {
               {visible.map((category) => {
                 const Icon = getCategoryIcon(category.icon);
                 return (
-                  <li className={styles.categoryCard} key={category.id}>
-                    <span className={styles.categoryIcon}><Icon size={25} aria-hidden="true" /></span>
-                    {category.name}
+                  <li key={category.id}>
+                    <Link
+                      className={styles.categoryCard}
+                      href={{
+                        pathname: "/",
+                        query: { ...(query ? { categoria: query } : {}), segmento: category.id },
+                        hash: "resultado-categoria",
+                      }}
+                      aria-current={active?.id === category.id ? "true" : undefined}
+                    >
+                      <span className={styles.categoryIcon}><Icon size={23} aria-hidden="true" /></span>
+                      <span>{category.name}</span>
+                      <ArrowRight className={styles.categoryArrow} size={16} aria-hidden="true" />
+                    </Link>
                   </li>
                 );
               })}
             </ul>
+          )}
+          {active && (
+            <div id="resultado-categoria" className={styles.categoryResult} aria-live="polite">
+              <PackageSearch size={24} aria-hidden="true" />
+              <div>
+                <h3>{active.name}</h3>
+                <p>Os produtos deste segmento ficarão disponíveis quando o catálogo local for publicado.</p>
+              </div>
+            </div>
           )}
         </>
       )}

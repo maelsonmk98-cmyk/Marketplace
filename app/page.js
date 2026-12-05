@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Compass,
+  Building2,
+  LayoutGrid,
   MapPin,
+  Search,
   ShoppingBag,
   Store,
-  Tag,
 } from "lucide-react";
 
 import Categories from "../components/Categories";
@@ -14,37 +16,19 @@ import UserMenu from "../components/UserMenu";
 import styles from "./home.module.css";
 
 export const metadata = {
-  title: "Alcance | Comércio local em Barra da Estiva",
+  title: "Alcance | Marketplace local de Barra da Estiva",
   description:
-    "Explore as categorias da Alcance e conheça a vitrine digital do comércio local de Barra da Estiva, Bahia.",
+    "Encontre as categorias do comércio de Barra da Estiva e participe da vitrine local da Alcance.",
 };
 
 function Brand() {
   return (
     <Link className={styles.brand} href="/" aria-label="Alcance, início">
       <span className={styles.brandMark}><ShoppingBag size={22} aria-hidden="true" /></span>
-      Alcance
+      <span>Alcance<small>Marketplace local</small></span>
     </Link>
   );
 }
-
-const steps = [
-  {
-    icon: Compass,
-    title: "Explore as categorias",
-    text: "Veja os segmentos que já fazem parte da Alcance.",
-  },
-  {
-    icon: Store,
-    title: "Conheça o comércio local",
-    text: "A vitrine de lojas e produtos está sendo preparada para Barra da Estiva.",
-  },
-  {
-    icon: Tag,
-    title: "Cadastre sua loja",
-    text: "Se você vende na cidade, envie seu cadastro comercial pelo site.",
-  },
-];
 
 export default function Home() {
   return (
@@ -53,63 +37,79 @@ export default function Home() {
       <header className={styles.header}>
         <div className={`${styles.shell} ${styles.headerRow}`}>
           <Brand />
-          <span className={styles.location}>
-            <MapPin size={16} aria-hidden="true" /> Barra da Estiva, BA
-          </span>
-          <nav className={styles.nav} aria-label="Navegação principal">
-            <a href="#categorias">Categorias</a>
-            <a href="#como-funciona">Como funciona</a>
-            <Link href="/quero-vender">Quero vender</Link>
-          </nav>
+          <form className={styles.search} action="/#categorias" method="get" role="search">
+            <label className={styles.visuallyHidden} htmlFor="buscar-categoria">Buscar categorias</label>
+            <input
+              id="buscar-categoria"
+              name="categoria"
+              type="search"
+              placeholder="Buscar categorias do comércio local"
+              maxLength={100}
+            />
+            <button type="submit" aria-label="Buscar"><Search size={21} aria-hidden="true" /></button>
+          </form>
           <div className={styles.account}><UserMenu /></div>
+        </div>
+        <div className={styles.navBar}>
+          <div className={`${styles.shell} ${styles.navRow}`}>
+            <span className={styles.location}>
+              <MapPin size={17} aria-hidden="true" /> Barra da Estiva, BA
+            </span>
+            <nav className={styles.nav} aria-label="Navegação principal">
+              <a className={styles.navCategory} href="#categorias">
+                <LayoutGrid size={17} aria-hidden="true" /> Categorias
+              </a>
+              <a href="#lojas">Lojas locais</a>
+              <Link href="/quero-vender">Quero vender</Link>
+            </nav>
+          </div>
         </div>
       </header>
 
       <main className={styles.shell} id="conteudo">
         <section className={styles.hero} aria-labelledby="titulo-inicial">
           <div className={styles.heroText}>
-            <p className={styles.eyebrow}><MapPin size={16} aria-hidden="true" /> Feito para Barra da Estiva</p>
-            <h1 id="titulo-inicial">O comércio da cidade <em>ao seu alcance.</em></h1>
-            <p>Conheça as categorias da nossa vitrine e acompanhe a chegada das lojas locais à Alcance.</p>
+            <p className={styles.eyebrow}><MapPin size={16} aria-hidden="true" /> Barra da Estiva, Bahia</p>
+            <h1 id="titulo-inicial">O marketplace do comércio local</h1>
+            <p>Uma vitrine para descobrir o que a nossa cidade oferece e conectar quem compra a quem vende por perto.</p>
             <a className={styles.primary} href="#categorias">
               Explorar categorias <ArrowRight size={18} aria-hidden="true" />
             </a>
           </div>
           <div className={styles.heroImage}>
             <Image
-              src="/vitrine/mercado-local.webp"
-              alt="Comerciante arrumando frutas em uma banca de mercado"
+              src="/vitrine/compras-locais.webp"
+              alt=""
               fill
               preload
-              sizes="(max-width: 700px) 100vw, (max-width: 1200px) 54vw, 650px"
+              sizes="(max-width: 650px) 100vw, (max-width: 1250px) 47vw, 570px"
             />
           </div>
         </section>
 
-        <Categories />
+        <Suspense fallback={
+          <section id="categorias" className={styles.catalog} aria-labelledby="titulo-categorias">
+            <div className={styles.sectionHeader}><h2 id="titulo-categorias">Compre por categoria</h2></div>
+            <p className={styles.notice} role="status">Carregando categorias…</p>
+          </section>
+        }>
+          <Categories />
+        </Suspense>
 
-        <section id="como-funciona" className={styles.about} aria-labelledby="titulo-como-funciona">
-          <h2 id="titulo-como-funciona">Como funciona a Alcance</h2>
-          <div className={styles.steps}>
-            {steps.map(({ icon: Icon, title, text }) => (
-              <article key={title} className={styles.step}>
-                <Icon size={24} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
+        <section id="lojas" className={styles.local} aria-labelledby="titulo-lojas">
+          <div className={styles.sectionHeader}>
+            <h2 id="titulo-lojas">Lojas de Barra da Estiva</h2>
           </div>
-        </section>
-
-        <section className={styles.seller} aria-labelledby="titulo-vender">
-          <Store size={28} aria-hidden="true" />
-          <div>
-            <h2 id="titulo-vender">Tem uma loja em Barra da Estiva?</h2>
-            <p>Cadastre seu negócio para participar da vitrine da cidade.</p>
+          <div className={styles.storeNotice}>
+            <span className={styles.storeIcon}><Building2 size={25} aria-hidden="true" /></span>
+            <div>
+              <h3>A vitrine das lojas está chegando</h3>
+              <p>As primeiras lojas e seus produtos aparecerão aqui quando o catálogo estiver disponível.</p>
+            </div>
+            <Link href="/quero-vender" className={styles.secondary}>
+              <Store size={18} aria-hidden="true" /> Cadastrar minha loja
+            </Link>
           </div>
-          <Link href="/quero-vender" className={styles.secondary}>
-            Quero vender <ArrowRight size={18} aria-hidden="true" />
-          </Link>
         </section>
       </main>
 
@@ -118,7 +118,7 @@ export default function Home() {
           <Brand />
           <nav aria-label="Navegação do rodapé">
             <a href="#categorias">Categorias</a>
-            <a href="#como-funciona">Como funciona</a>
+            <a href="#lojas">Lojas locais</a>
             <Link href="/quero-vender">Quero vender</Link>
           </nav>
           <span><MapPin size={16} aria-hidden="true" /> Barra da Estiva, Bahia</span>
