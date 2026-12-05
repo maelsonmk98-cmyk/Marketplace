@@ -117,8 +117,18 @@ export default function AdminLayout({ children }) {
         if (adminError) throw adminError;
 
         if (admin !== true) {
-          router.replace("/");
-          return;
+          const { data: profile, error: profileError } = await supabase
+            .from("profiles").select("role, active").eq("id", data.user.id).single();
+          if (!ativo || atual !== versao) return;
+          if (profileError) throw profileError;
+          if (!profile.active || profile.role !== "admin") {
+            router.replace("/");
+            return;
+          }
+          if (pathname !== "/admin/seguranca") {
+            router.replace("/admin/seguranca");
+            return;
+          }
         }
 
         setAutorizado(true);

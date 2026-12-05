@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import styles from "./seguranca.module.css";
@@ -160,7 +161,9 @@ export default function SegurancaPage() {
               ? "Cadastre um aplicativo autenticador para gerar os códigos da sua conta."
               : quantidade === 1 ? "1 autenticador cadastrado." : `${quantidade} autenticadores cadastrados.`}
             </p>
-            {status.currentLevel === "aal2" && <p>Segundo fator confirmado nesta sessão.</p>}
+            {status.currentLevel === "aal2" ? (
+              <p>Segundo fator confirmado nesta sessão. <Link href="/admin">Abrir o painel</Link></p>
+            ) : <p>Confirme o segundo fator para acessar as funções administrativas.</p>}
 
             {!cadastro && !precisaConfirmar && (
               <>

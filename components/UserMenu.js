@@ -239,10 +239,9 @@ export default function UserMenu() {
                 Olá, {primeiroNome}!
               </div>
 
-              <button disabled>
-                <User size={18} />
-                Minha conta
-              </button>
+              <Link href="/conta" onClick={() => setAberto(false)}>
+                <User size={18} />Minha conta
+              </Link>
 
               <Link href="/pedidos" onClick={() => setAberto(false)}><Package size={18} />Meus pedidos</Link>
 

@@ -1,4 +1,5 @@
 import "./globals.css";
+import PasswordRecovery from "../components/PasswordRecovery";
 
 export const metadata = {
   title: "Alcance | Marketplace Local",
@@ -10,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>{children}<PasswordRecovery /></body>
     </html>
   );
 }

@@ -155,6 +155,7 @@ export default function Login() {
             {loading ? "Entrando..." : "Entrar"}
           </button>
 
+          <Link href="/recuperar-senha">Esqueci minha senha</Link>
         </form>
 
         <p

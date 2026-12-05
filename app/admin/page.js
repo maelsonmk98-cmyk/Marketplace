@@ -63,7 +63,11 @@ export default function AdminDashboard() {
         supabase
           .from("categories")
           .select("id", { count: "exact", head: true })
-          .eq("active", true)
+          .eq("active", true),
+
+        supabase
+          .from("products")
+          .select("id", { count: "exact", head: true })
       ]);
 
       for (const resultado of resultados) {
@@ -76,7 +80,8 @@ export default function AdminDashboard() {
         vendedores: resultados[2].count,
         administradores: resultados[3].count,
         ativos: resultados[4].count,
-        categorias: resultados[5].count
+        categorias: resultados[5].count,
+        produtos: resultados[6].count
       });
 
     } catch (error) {
@@ -126,7 +131,7 @@ export default function AdminDashboard() {
     },
     {
       titulo: "Produtos cadastrados",
-      valor: null,
+      valor: dados?.produtos,
       icon: ShoppingBag
     },
     {
@@ -194,7 +199,7 @@ export default function AdminDashboard() {
               </h2>
 
               <small>
-                {index >= 6
+                {index >= 7
                   ? "Em desenvolvimento"
                   : loading
                   ? "Carregando..."
