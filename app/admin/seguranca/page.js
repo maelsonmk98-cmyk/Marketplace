@@ -21,7 +21,7 @@ async function consultarMfa() {
       (factor) => factor.factor_type === "totp" && factor.status === "unverified"
     ),
     currentLevel: session.currentLevel,
-    nextLevel: session.nextLevel
+    hasVerifiedFactor: factors.all.some((factor) => factor.status === "verified")
   };
 }
 
@@ -83,7 +83,7 @@ export default function SegurancaPage() {
       const atual = await consultarMfa();
       setStatus(atual);
 
-      if (atual.nextLevel === "aal2" && atual.currentLevel !== "aal2") {
+      if (atual.hasVerifiedFactor && atual.currentLevel !== "aal2") {
         setErro("Confirme um autenticador já cadastrado antes de adicionar outro.");
         return;
       }
@@ -137,7 +137,7 @@ export default function SegurancaPage() {
     }, "Não foi possível confirmar o código. Atualize o status ou tente novamente.");
   }
 
-  const precisaConfirmar = status?.nextLevel === "aal2" && status?.currentLevel !== "aal2";
+  const precisaConfirmar = status?.hasVerifiedFactor && status?.currentLevel !== "aal2";
   const quantidade = status?.factors.length ?? 0;
 
   return (
@@ -199,9 +199,9 @@ export default function SegurancaPage() {
                     </details>
                   </>
                 ) : quantidade > 1 ? (
-                  <label>
-                    Autenticador
-                    <select value={fator} disabled={ocupado} onChange={(event) => {
+                  <div className={styles.field}>
+                    <label htmlFor="autenticador">Autenticador</label>
+                    <select id="autenticador" value={fator} disabled={ocupado} onChange={(event) => {
                       setSelecionado(event.target.value);
                       setCodigo("");
                     }}>
@@ -211,7 +211,7 @@ export default function SegurancaPage() {
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </div>
                 ) : null}
 
                 <label>

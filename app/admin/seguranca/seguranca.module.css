@@ -43,7 +43,8 @@
   min-width: 0;
 }
 
-.form label {
+.form label,
+.field {
   display: grid;
   gap: 6px;
   max-width: 320px;
