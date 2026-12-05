@@ -72,7 +72,8 @@ const menus = [
   },
   {
     nome: "Configurações",
-    icon: Settings
+    icon: Settings,
+    href: "/admin/seguranca"
   }
 ];
 
