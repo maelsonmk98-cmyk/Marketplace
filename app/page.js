@@ -65,22 +65,14 @@ export default function Home() {
         <section className="hero">
           <div className="hero-text">
             <h1>
-              Compre no <strong>comércio local</strong>
-              {" "}de Barra da Estiva
+              Compre na sua cidade,<br /> valorize o <strong>comércio local!</strong>
             </h1>
-
-            <p>
-              Encontre lojas de Barra da Estiva, com retirada no local
-              ou entrega no mesmo dia conforme disponibilidade.
-            </p>
-
-            <a className="btn-primary" href="/catalogo">
-              Explorar catálogo
-            </a>
+            <p>Encontre produtos e ofertas de <b>Barra da Estiva – BA.</b></p>
+            <a className="btn-primary" href="/catalogo?ofertas=1">Ver ofertas →</a>
           </div>
 
           <div className="hero-art" aria-hidden="true">
-            <img src="/alcance-comercio-local.webp" alt="" width="960" height="640" fetchPriority="high" />
+            <img src="/banner-barra-da-estiva.webp" alt="" width="659" height="280" fetchPriority="high" />
           </div>
         </section>
 

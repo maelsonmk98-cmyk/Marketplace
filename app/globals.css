@@ -181,58 +181,46 @@ img {
 /* BANNER PRINCIPAL */
 
 .hero {
-  margin-top: 24px;
-  min-height: 300px;
-  background: linear-gradient(
-    120deg,
-    #082442,
-    #12467C
-  );
-  border-radius: 16px;
-  color: white;
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 42%);
-  gap: clamp(1rem, 3vw, 2.5rem);
-  align-items: center;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  margin-top: 16px;
+  border-radius: 16px;
+  background: #031625;
+  color: white;
 }
 
 .hero-text {
-  max-width: 650px;
+  width: 49%;
+  padding: clamp(24px, 3vw, 48px);
+  position: relative;
+  z-index: 1;
 }
 
 .hero h1 {
-  font-size: clamp(28px, 4vw, 48px);
-  line-height: 1.15;
-  margin-bottom: 18px;
+  font-size: clamp(26px, 3vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -.035em;
 }
 
-.hero h1 strong {
-  color: var(--secondary);
-}
-
-.hero p {
-  font-size: 18px;
-  line-height: 1.5;
-  margin-bottom: 25px;
-}
-
-.hero .btn-primary {
-  display: inline-block;
-}
+.hero h1 strong { color: #ff7900; }
+.hero p { margin: 16px 0; line-height: 1.4; max-width: 29ch; }
+.hero .btn-primary { display: inline-block; }
 
 .hero-art {
-  overflow: hidden;
-  border-radius: 12px;
+  position: absolute;
+  inset: 0 0 0 46%;
+  background: linear-gradient(110deg, #ff9200, #ec6300);
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .hero-art img {
-  display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
+  height: 100%;
+  display: block;
   object-fit: cover;
+  object-position: 46% center;
+  clip-path: polygon(19% 0, 100% 0, 100% 100%, 6% 100%);
 }
 
 /* BENEFÍCIOS */
@@ -421,25 +409,13 @@ footer small {
     display: none;
   }
 
-  .hero {
-    margin-top: 12px;
-    padding: 25px 20px;
-    min-height: unset;
-    grid-template-columns: 1fr;
-    border-radius: 12px;
-  }
-
-  .hero h1 {
-    font-size: 30px;
-  }
-
-  .hero p {
-    font-size: 15px;
-  }
-
-  .hero-art img {
-    aspect-ratio: 2 / 1;
-  }
+  .hero { margin-top: 12px; border-radius: 12px; }
+  .hero-text { width: 59%; padding: 20px 8px 20px 14px; }
+  .hero h1 { font-size: clamp(20px, 5.4vw, 30px); }
+  .hero p { display: none; }
+  .hero .btn-primary { margin-top: 14px; padding: 8px 12px; font-size: 14px; }
+  .hero-art { left: 58%; }
+  .hero-art img { object-position: 39% center; }
 
   .benefits {
     gap: 8px;
