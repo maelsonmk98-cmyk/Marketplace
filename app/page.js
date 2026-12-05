@@ -40,7 +40,7 @@ export default function Home() {
 
                     <div className="header-actions">
             <UserMenu />
-            <ShoppingCart size={25} />
+            <a href="/carrinho" aria-label="Meu carrinho"><ShoppingCart size={25} /></a>
           </div>
         </div>
       </header>
@@ -148,7 +148,7 @@ export default function Home() {
         <section className="card benefit" style={{marginBottom:24,flexWrap:"wrap"}}>
           <Store size={36} />
           <div style={{flex:1}}><h2>Venda na Alcance</h2><p>Faça parte do comércio digital de Barra da Estiva.</p></div>
-          <a className="btn-primary" href="/cadastro">Crie sua conta</a>
+          <a className="btn-primary" href="/quero-vender">Quero vender</a>
         </section>
       </main>
 
