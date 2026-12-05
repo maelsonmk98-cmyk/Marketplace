@@ -71,7 +71,7 @@ export default function Cart() {
       <ul className="commerce-stack cart-items">{rows}</ul>
       <p><strong>Subtotal dos itens disponíveis {money.format(cents / 100)}</strong></p>
       {incomplete && <p>Alguns itens do carrinho estão indisponíveis e ficaram fora do subtotal.</p>}
-      <p>A finalização da compra ainda está indisponível.</p>
+      {!incomplete && <div className="commerce-actions"><Link href="/checkout" className="btn-primary">Revisar compra</Link></div>}
       {notice && <p role="alert">{notice}</p>}
       <Link className="commerce-back" href="/catalogo">Continuar comprando</Link>
     </>

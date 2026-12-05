@@ -1774,3 +1774,14 @@ footer small {
 .recovery-dialog::backdrop {
   background: rgb(8 36 66 / 75%);
 }
+
+.checkout-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .5rem 1rem;
+}
+
+.checkout-totals dd {
+  text-align: right;
+  margin: 0;
+}

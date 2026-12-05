@@ -15,6 +15,7 @@ import {
   Layers
 } from "lucide-react";
 
+import { money } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 
 export default function AdminDashboard() {
@@ -67,7 +68,9 @@ export default function AdminDashboard() {
 
         supabase
           .from("products")
-          .select("id", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true }),
+
+        supabase.from("marketplace_fees").select("buyer_fee_bps, delivery_fee_cents").single()
       ]);
 
       for (const resultado of resultados) {
@@ -81,7 +84,8 @@ export default function AdminDashboard() {
         administradores: resultados[3].count,
         ativos: resultados[4].count,
         categorias: resultados[5].count,
-        produtos: resultados[6].count
+        produtos: resultados[6].count,
+        taxas: resultados[7].data
       });
 
     } catch (error) {
@@ -225,12 +229,12 @@ export default function AdminDashboard() {
 
           <div className="dashboard-setting">
             <span>Tarifa do comprador</span>
-            <strong>0%</strong>
+            <strong>{dados?.taxas ? `${(dados.taxas.buyer_fee_bps / 100).toLocaleString("pt-BR")}%` : "—"}</strong>
           </div>
 
           <div className="dashboard-setting">
             <span>Taxa de entrega</span>
-            <strong>Grátis</strong>
+            <strong>{dados?.taxas ? (dados.taxas.delivery_fee_cents === 0 ? "Grátis" : money.format(dados.taxas.delivery_fee_cents / 100)) : "—"}</strong>
           </div>
 
           <div className="dashboard-setting">

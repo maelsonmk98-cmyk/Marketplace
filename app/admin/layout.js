@@ -72,7 +72,12 @@ const menus = [
     icon: BarChart3
   },
   {
-    nome: "Configurações",
+    nome: "Taxas",
+    icon: Wallet,
+    href: "/admin/taxas"
+  },
+  {
+    nome: "Segurança",
     icon: Settings,
     href: "/admin/seguranca"
   }
