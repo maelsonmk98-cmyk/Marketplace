@@ -18,10 +18,10 @@ export default function Home() {
     <>
       <header className="header">
         <div className="container header-content">
-          <div className="brand">
-            <ShoppingBag size={38} />
+          <a className="brand" href="/" aria-label="Alcance, início">
+            <ShoppingBag size={38} aria-hidden="true" />
             <span>Alcance</span>
-          </div>
+          </a>
 
           <div className="location">
             <MapPin size={19} />
@@ -72,7 +72,7 @@ export default function Home() {
 
             <p>
               Diversas lojas da nossa cidade,
-              com entrega no mesmo dia.
+              com possibilidade de entrega no mesmo dia.
             </p>
 
             <a className="btn-primary" href="#categorias">
@@ -90,7 +90,7 @@ export default function Home() {
             <Truck />
             <div>
               <strong>Entrega no mesmo dia</strong>
-              <p>Compre e receba hoje</p>
+              <p>Conforme disponibilidade</p>
             </div>
           </div>
 
@@ -157,6 +157,7 @@ export default function Home() {
         <p>O comércio da sua cidade ao seu alcance.</p>
         <small>Barra da Estiva - BA</small><nav aria-label="Links do rodapé" style={{display:"flex",justifyContent:"center",gap:20,flexWrap:"wrap",marginTop:20}}><a href="#categorias">Categorias</a><a href="#ofertas">Ofertas</a><a href="#lojas">Lojas</a><a href="#como-funciona">Como funciona</a><a href="/login">Entrar</a><a href="/cadastro">Cadastrar</a></nav>
       </footer>
+      <nav className="alcance-mobile-nav" aria-label="Navegação móvel"><a href="/"><ShoppingBag size={21}/>Início</a><a href="#categorias"><Menu size={21}/>Categorias</a><a href="#lojas"><Store size={21}/>Lojas</a><a href="/carrinho"><ShoppingCart size={21}/>Carrinho</a></nav>
     </>
   );
 }
