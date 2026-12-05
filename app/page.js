@@ -64,27 +64,23 @@ export default function Home() {
       <main className="container">
         <section className="hero">
           <div className="hero-text">
-            <span className="hero-label">
-              SEU MARKETPLACE LOCAL
-            </span>
-
             <h1>
               Compre no <strong>comércio local</strong>
               {" "}de Barra da Estiva
             </h1>
 
             <p>
-              Diversas lojas da nossa cidade,
-              com possibilidade de entrega no mesmo dia.
+              Encontre lojas de Barra da Estiva, com retirada no local
+              ou entrega no mesmo dia conforme disponibilidade.
             </p>
 
-            <a className="btn-primary" href="#categorias">
-              Explorar categorias
+            <a className="btn-primary" href="/catalogo">
+              Explorar catálogo
             </a>
           </div>
 
-          <div className="hero-art">
-            <ShoppingBag size={150} strokeWidth={1.3} />
+          <div className="hero-art" aria-hidden="true">
+            <img src="/alcance-comercio-local.webp" alt="" width="960" height="640" fetchPriority="high" />
           </div>
         </section>
 
@@ -139,7 +135,7 @@ export default function Home() {
       <footer>
         <strong>Alcance</strong>
         <p>O comércio da sua cidade ao seu alcance.</p>
-        <small>Barra da Estiva - BA</small><nav aria-label="Links do rodapé" style={{display:"flex",justifyContent:"center",gap:20,flexWrap:"wrap",marginTop:20}}><a href="#categorias">Categorias</a><a href="#ofertas">Ofertas</a><a href="#lojas">Lojas</a><a href="#como-funciona">Como funciona</a><a href="/login">Entrar</a><a href="/cadastro">Cadastrar</a></nav>
+        <small>Barra da Estiva - BA</small><nav aria-label="Links do rodapé" style={{display:"flex",justifyContent:"center",gap:20,flexWrap:"wrap",marginTop:20}}><a href="#categorias">Categorias</a><a href="#ofertas">Ofertas</a><a href="#lojas">Lojas</a><a href="#como-funciona">Como funciona</a><a href="/atendimento">Atendimento</a><a href="/login">Entrar</a><a href="/cadastro">Cadastrar</a></nav>
       </footer>
       <nav className="alcance-mobile-nav" aria-label="Navegação móvel"><a href="/"><ShoppingBag size={21}/>Início</a><a href="#categorias"><Menu size={21}/>Categorias</a><a href="#lojas"><Store size={21}/>Lojas</a><CartLink mobile /></nav>
     </>

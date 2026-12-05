@@ -18,6 +18,7 @@ import {
   Settings,
   ArrowLeft,
   ShieldCheck,
+  MessageSquare,
   Menu,
   X
 } from "lucide-react";
@@ -70,6 +71,11 @@ const menus = [
   {
     nome: "Relatórios",
     icon: BarChart3
+  },
+  {
+    nome: "Atendimento",
+    icon: MessageSquare,
+    href: "/admin/atendimento"
   },
   {
     nome: "Taxas",

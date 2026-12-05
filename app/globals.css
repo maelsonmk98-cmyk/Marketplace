@@ -190,24 +190,16 @@ img {
   );
   border-radius: 16px;
   color: white;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 42%);
+  gap: clamp(1rem, 3vw, 2.5rem);
   align-items: center;
-  justify-content: space-between;
-  padding: 45px;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
   overflow: hidden;
 }
 
 .hero-text {
   max-width: 650px;
-}
-
-.hero-label {
-  display: inline-block;
-  color: #FFAD60;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-bottom: 15px;
 }
 
 .hero h1 {
@@ -231,15 +223,16 @@ img {
 }
 
 .hero-art {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 280px;
-  min-height: 230px;
-  flex-shrink: 0;
-  color: var(--secondary);
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 50%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 /* BENEFÍCIOS */
@@ -397,10 +390,6 @@ footer small {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .hero-art {
-    width: 180px;
-    min-height: 180px;
-  }
 }
 
 /* CELULARES */
@@ -435,7 +424,8 @@ footer small {
   .hero {
     margin-top: 12px;
     padding: 25px 20px;
-    min-height: 260px;
+    min-height: unset;
+    grid-template-columns: 1fr;
     border-radius: 12px;
   }
 
@@ -447,12 +437,8 @@ footer small {
     font-size: 15px;
   }
 
-  .hero-art {
-    display: none;
-  }
-
-  .hero-label {
-    font-size: 10px;
+  .hero-art img {
+    aspect-ratio: 2 / 1;
   }
 
   .benefits {
@@ -1784,4 +1770,10 @@ footer small {
 .checkout-totals dd {
   text-align: right;
   margin: 0;
+}
+
+.support-messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

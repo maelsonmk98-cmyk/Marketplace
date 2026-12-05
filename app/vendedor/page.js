@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import {
@@ -500,14 +501,10 @@ export default function VendedorDashboard() {
             clientes em Barra da Estiva.
           </p>
 
-          <button
-            type="button"
-            className="setup-button"
-            disabled
-          >
+          <Link href="/vendedor/minha-loja" className="setup-button">
             Configurar minha loja
             <ArrowRight size={19} />
-          </button>
+          </Link>
 
         </div>
 
@@ -603,9 +600,7 @@ export default function VendedorDashboard() {
 
             </div>
 
-            <span className="pending">
-              Em breve
-            </span>
+            <Link className="pending" href="/vendedor/minha-loja">Personalizar loja</Link>
 
           </div>
 
@@ -629,9 +624,7 @@ export default function VendedorDashboard() {
 
             </div>
 
-            <span className="pending">
-              Em breve
-            </span>
+            <Link className="pending" href="/vendedor/produtos">Abrir produtos</Link>
 
           </div>
 
@@ -655,9 +648,7 @@ export default function VendedorDashboard() {
 
             </div>
 
-            <span className="pending">
-              Em breve
-            </span>
+            <Link className="pending" href="/vendedor/minha-loja">Configurar operação</Link>
 
           </div>
 
