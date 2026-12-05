@@ -73,6 +73,11 @@ const menus = [
   {
     nome: "Configurações",
     icon: Settings
+  },
+  {
+    nome: "Segurança",
+    icon: ShieldCheck,
+    href: "/admin/seguranca"
   }
 ];
 
