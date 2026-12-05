@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { getCategoryIcon } from "../lib/categoryIcons";
@@ -50,10 +51,10 @@ export default function Categories() {
           const Icon = getCategoryIcon(category.icon);
 
           return (
-            <div className="card category" key={category.id}>
+            <Link className="card category" key={category.id} href={`/catalogo?categoria=${encodeURIComponent(category.slug)}`}>
               <Icon size={32} />
               <span>{category.name}</span>
-            </div>
+            </Link>
           );
         })}
       </div>

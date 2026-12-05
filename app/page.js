@@ -2,7 +2,6 @@ import {
   ShoppingBag,
   Search,
   MapPin,
-  ShoppingCart,
   Truck,
   Store,
   Menu,
@@ -12,6 +11,8 @@ import {
 
 import Categories from "../components/Categories";
 import UserMenu from "../components/UserMenu";
+import CartLink from "../components/CartLink";
+import { HomeCatalog } from "../components/Catalog";
 
 export default function Home() {
   return (
@@ -28,19 +29,21 @@ export default function Home() {
             Barra da Estiva - BA
           </div>
 
-          <div className="search-bar">
+          <form className="search-bar" action="/catalogo">
             <input
+              name="q"
+              maxLength={100}
               placeholder="Buscar produtos, lojas e marcas..."
               aria-label="Buscar produtos"
             />
             <button aria-label="Pesquisar">
               <Search size={23} />
             </button>
-          </div>
+          </form>
 
-                    <div className="header-actions">
+          <div className="header-actions">
             <UserMenu />
-            <a href="/carrinho" aria-label="Meu carrinho"><ShoppingCart size={25} /></a>
+            <CartLink />
           </div>
         </div>
       </header>
@@ -121,29 +124,10 @@ export default function Home() {
 
         <Categories />
 
-        <section className="section" id="ofertas">
-          <h2>Ofertas da cidade</h2>
-
-          <div className="card empty-state">
-            <ShoppingBag size={48} />
-            <h3>Em breve, novidades!</h3>
-            <p>
-              Estamos preparando as melhores ofertas
-              do comércio de Barra da Estiva.
-            </p>
-          </div>
-        </section>
-        <section className="section" id="lojas">
-          <h2>Lojas da cidade</h2>
-          <div className="card empty-state"><Store size={40} /><h3>Conheça o comércio local</h3><p>As lojas publicadas serão disponibilizadas no catálogo.</p></div>
-        </section>
+        <HomeCatalog />
         <section className="section" id="mais-vendidos">
           <h2>Mais vendidos</h2>
-          <div className="card empty-state"><PackageCheck size={40} /><p>Os destaques serão exibidos conforme as vendas reais.</p></div>
-        </section>
-        <section className="section" id="novidades">
-          <h2>Novidades</h2>
-          <div className="card empty-state"><ShoppingBag size={40} /><p>Acompanhe os próximos lançamentos dos comerciantes da cidade.</p></div>
+          <p className="card empty-state">Esta seção será preenchida quando houver histórico de vendas.</p>
         </section>
         <section className="card benefit" style={{marginBottom:24,flexWrap:"wrap"}}>
           <Store size={36} />
@@ -157,7 +141,7 @@ export default function Home() {
         <p>O comércio da sua cidade ao seu alcance.</p>
         <small>Barra da Estiva - BA</small><nav aria-label="Links do rodapé" style={{display:"flex",justifyContent:"center",gap:20,flexWrap:"wrap",marginTop:20}}><a href="#categorias">Categorias</a><a href="#ofertas">Ofertas</a><a href="#lojas">Lojas</a><a href="#como-funciona">Como funciona</a><a href="/login">Entrar</a><a href="/cadastro">Cadastrar</a></nav>
       </footer>
-      <nav className="alcance-mobile-nav" aria-label="Navegação móvel"><a href="/"><ShoppingBag size={21}/>Início</a><a href="#categorias"><Menu size={21}/>Categorias</a><a href="#lojas"><Store size={21}/>Lojas</a><a href="/carrinho"><ShoppingCart size={21}/>Carrinho</a></nav>
+      <nav className="alcance-mobile-nav" aria-label="Navegação móvel"><a href="/"><ShoppingBag size={21}/>Início</a><a href="#categorias"><Menu size={21}/>Categorias</a><a href="#lojas"><Store size={21}/>Lojas</a><CartLink mobile /></nav>
     </>
   );
 }

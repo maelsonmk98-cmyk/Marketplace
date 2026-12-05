@@ -35,11 +35,13 @@ const menus = [
   },
   {
     nome: "Meus produtos",
-    icon: ShoppingBag
+    icon: ShoppingBag,
+    href: "/vendedor/produtos"
   },
   {
     nome: "Estoque",
-    icon: Layers
+    icon: Layers,
+    href: "/vendedor/produtos#estoque"
   },
   {
     nome: "Pedidos",

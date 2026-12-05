@@ -47,7 +47,8 @@ const menus = [
   },
   {
     nome: "Produtos",
-    icon: ShoppingBag
+    icon: ShoppingBag,
+    href: "/admin/produtos"
   },
   {
     nome: "Categorias",
