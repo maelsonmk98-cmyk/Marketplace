@@ -219,7 +219,7 @@ img {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: 46% center;
+  object-position: 25% 49%;
   clip-path: polygon(19% 0, 100% 0, 100% 100%, 6% 100%);
 }
 
@@ -415,7 +415,7 @@ footer small {
   .hero p { display: none; }
   .hero .btn-primary { margin-top: 14px; padding: 8px 12px; font-size: 14px; }
   .hero-art { left: 58%; }
-  .hero-art img { object-position: 39% center; }
+  .hero-art img { object-position: 13% center; }
 
   .benefits {
     gap: 8px;

@@ -72,7 +72,7 @@ export default function Home() {
           </div>
 
           <div className="hero-art" aria-hidden="true">
-            <img src="/banner-barra-da-estiva.webp" alt="" width="659" height="280" fetchPriority="high" />
+            <img src="/praca-barra-da-estiva.webp" alt="" width="1536" height="1024" fetchPriority="high" />
           </div>
         </section>
 
