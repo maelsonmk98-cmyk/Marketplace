@@ -7,10 +7,11 @@ import { money } from "../../lib/catalog";
 import { clearSubmittedCart, useCart } from "../../lib/cart";
 import { supabase } from "../../lib/supabase";
 
-export default function CheckoutReview() {
+export default function CheckoutReview({ direct }) {
   const user = useBuyer();
-  const cart = useCart();
-  const [method, setMethod] = useState("pickup");
+  const savedCart = useCart();
+  const cart = direct ? [direct.line] : savedCart;
+  const [method, setMethod] = useState(direct && !direct.pickup ? "delivery" : "pickup");
   const [addressId, setAddressId] = useState("");
   const [addresses, setAddresses] = useState(null);
   const [addressError, setAddressError] = useState(false);
@@ -58,7 +59,7 @@ export default function CheckoutReview() {
     setBusy(true);
     setMessage("");
     try {
-      const storageKey = "alcance-request-" + user.id;
+      const storageKey = (direct ? "alcance-direct-request-" : "alcance-request-") + user.id;
       let attempt = JSON.parse(localStorage.getItem(storageKey) || "null");
       if (!attempt || attempt.key !== key) {
         attempt = { key, batch: crypto.randomUUID() };
@@ -71,7 +72,7 @@ export default function CheckoutReview() {
       });
       if (error) throw error;
       setSent(true);
-      clearSubmittedCart(cart);
+      if (!direct) clearSubmittedCart(cart);
       localStorage.removeItem(storageKey);
     } catch (error) {
       setMessage(error.code === "P0001" ? error.message : "Não foi possível confirmar o envio. Consulte Meus pedidos ou tente novamente.");
@@ -82,7 +83,7 @@ export default function CheckoutReview() {
     <p>Acompanhe a resposta de cada loja em Meus pedidos.</p><Link href="/pedidos">Ver meus pedidos</Link></section>;
   if (user === undefined) return <p role="status">Verificando sua conta…</p>;
   if (!cart.length) return <p className="card empty-state">Seu carrinho está vazio. <Link href="/catalogo">Explorar o catálogo</Link></p>;
-  if (!user) return <Link className="btn-primary" href="/login">Entrar para revisar a compra</Link>;
+  if (!user) return <Link className="btn-primary" href={direct ? "/login?checkout=" + encodeURIComponent(new URLSearchParams({product: direct.line.productId, variant: direct.line.variantId, quantity: String(direct.line.quantity)}).toString()) : "/login"}>Entrar para revisar a compra</Link>;
   const availableAddresses = addresses?.userId === user.id ? addresses.rows : [];
   const current = result?.key === key ? result.quote : null;
   return (
@@ -90,8 +91,8 @@ export default function CheckoutReview() {
       <form className="card commerce-form" onSubmit={quote}>
         <label>Como deseja receber?
           <select value={method} onChange={(event) => { setMethod(event.target.value); setMessage(""); }}>
-            <option value="pickup">Retirar na loja</option>
-            <option value="delivery">Receber em Barra da Estiva</option>
+            {(!direct || direct.pickup) && <option value="pickup">Retirar na loja</option>}
+            {(!direct || direct.delivery) && <option value="delivery">Receber em Barra da Estiva</option>}
           </select>
         </label>
         {method === "delivery" && <label>Endereço de entrega

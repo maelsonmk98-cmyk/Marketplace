@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { money } from "../../../lib/catalog";
 import { updateCart } from "../../../lib/cart";
@@ -9,6 +10,7 @@ import FavoriteButton from "../../../components/FavoriteButton";
 const conditions = { new: "Novo", used: "Usado", refurbished: "Recondicionado" };
 
 export default function ProductDetail({ product, photos }) {
+  const router = useRouter();
   const id = product.id;
   const [variantId, setVariantId] = useState(product.variants.find((item) => item.available)?.id ?? product.variants[0]?.id ?? "");
   const [imagePath, setImagePath] = useState("");
@@ -20,8 +22,14 @@ export default function ProductDetail({ product, photos }) {
 
   function add(event) {
     event.preventDefault();
+    const quantity = Number(new FormData(event.currentTarget).get("quantity"));
+    if (event.nativeEvent.submitter?.value === "direct") {
+      const params = new URLSearchParams({ product: id, variant: variant.id, quantity: String(quantity) });
+      router.push("/checkout?" + params.toString());
+      return;
+    }
     try {
-      updateCart(id, variant.id, Number(new FormData(event.currentTarget).get("quantity")), true);
+      updateCart(id, variant.id, quantity, true);
       setNotice({ message: "Produto adicionado ao carrinho." });
     } catch (error) {
       setNotice({ error: true, message: error instanceof DOMException ? "Não foi possível salvar o carrinho neste navegador." : error.message });
@@ -68,7 +76,8 @@ export default function ProductDetail({ product, photos }) {
         {variant?.available && (
           <form className="commerce-form" onSubmit={add}>
             <label>Quantidade<input type="number" name="quantity" required min="1" max="99" step="1" defaultValue="1" /></label>
-            <button className="btn-primary">Adicionar ao carrinho</button>
+            <button type="submit" className="btn-primary" value="direct">Comprar agora</button>
+            <button type="submit" value="cart">Adicionar ao carrinho</button>
           </form>
         )}
         {notice && <p role={notice.error ? "alert" : "status"}>{notice.message} {!notice.error && <Link href="/carrinho">Ver carrinho</Link>}</p>}
