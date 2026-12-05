@@ -68,7 +68,7 @@ export default function OrderRequests({ mode, paymentId }) {
       {r.reason && <p>Motivo: {r.reason}</p>}
       <ul>{r.items.map(i=><li key={i.id}>{i.quantity} × {i.product_name} · {i.variant_name} · {money.format(i.unit_price)} por unidade</li>)}</ul>
       <p>{r.method==="pickup" ? "Retirada na loja" : "Entrega local"} · {r.method==="pickup" ? r.items[0]?.pickup_address : [r.delivery_address?.recipient,r.delivery_address?.street,r.delivery_address?.street_number,r.delivery_address?.complement,r.delivery_address?.neighborhood,r.delivery_address?.postal_code].filter(Boolean).join(", ")}</p>
-      <p>Subtotal {money.format(r.subtotal)} · Taxa {money.format(r.buyer_fee)} · Entrega {money.format(r.delivery_fee)}</p>
+      <p>Subtotal {money.format(mode === "buyer" ? Number(r.subtotal) + Number(r.buyer_fee) : r.subtotal)}{mode !== "buyer" && <> · Taxa {money.format(r.buyer_fee)}</>} · Entrega {money.format(r.delivery_fee)}</p>
       <strong>Total {money.format(Number(r.subtotal)+Number(r.buyer_fee)+Number(r.delivery_fee))}</strong>
       {mode==="seller" && r.status==="pending" && <form className="commerce-form" onSubmit={e=>{
         e.preventDefault();
