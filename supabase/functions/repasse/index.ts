@@ -5,6 +5,13 @@ const db = createClient(project,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth
 const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Cache-Control":"no-store"};
 const reply = (data:unknown,status=200)=>Response.json(data,{status,headers:cors});
 
+// Seller listed under Marketplace Alcance > Contas de teste > Vendedor.
+const previewSellerId = "3907296748";
+function isPreviewCredential(token: {access_token?: string; user_id?: string | number; live_mode?: boolean}) {
+  return Boolean(token.access_token && token.user_id &&
+    (token.live_mode === false || String(token.user_id) === previewSellerId));
+}
+
 Deno.serve(async req=>{
  try {
   if(req.method==="OPTIONS") return new Response(null,{headers:cors});
@@ -31,14 +38,19 @@ Deno.serve(async req=>{
     body:JSON.stringify({client_id:id,client_secret:secret,code,grant_type:"authorization_code",redirect_uri:callback,test_token:true})});
    if(!exchange.ok) return reply({error:"O Mercado Pago recusou a autorização."},400);
    const token=await exchange.json();
-   if(token.live_mode!==false || !token.access_token || !token.user_id) return reply({error:"Use uma conta de teste."},400);
+   if (!isPreviewCredential(token)) return reply({error:"A conta autorizada no Mercado Pago não foi reconhecida como vendedora de teste. Confira se está usando seller Test User."},400);
    const {error}=await db.rpc("save_mp_store_account",{p_store:attempt.store_id,p_seller:attempt.seller_id,p_merchant:String(token.user_id),p_token:JSON.stringify(token)});
    if(error) return reply({error:"Não foi possível vincular a conta."},409);
    return reply({connected:true});
   }
-  if(body.action==="connect"){
+  if(body.action==="connect" || body.action==="status"){
    const {data:shop}=await db.from("stores").select("id").eq("seller_id",user.id).maybeSingle();
    if(!shop) return reply({},403);
+   if(body.action==="status"){
+     const {data:account,error}=await db.from("mp_store_accounts").select("store_id").eq("store_id",shop.id).eq("seller_id",user.id).maybeSingle();
+     if(error) throw error;
+     return reply({connected:Boolean(account)});
+   }
    const {data,error}=await db.from("mp_auth_attempts").insert({store_id:shop.id,seller_id:user.id}).select("state").single();
    if(error) throw error;
    const auth=new URL("https://auth.mercadopago.com.br/authorization");
@@ -53,7 +65,7 @@ Deno.serve(async req=>{
   const {data:stored}=await db.rpc("read_mp_store_token",{p_store:order.store_id});
   if(!stored) return reply({error:"A loja precisa vincular a conta de teste do Mercado Pago."},409);
   const token=JSON.parse(stored);
-  if(token.live_mode!==false) return reply({},409);
+  if(!isPreviewCredential(token)) return reply({},409);
   const cents=(v:number)=>Math.round(Number(v)*100);
   const fee=cents(order.commission_amount)+cents(order.delivery_fee)+cents(order.buyer_fee);
   const total=cents(order.subtotal)+cents(order.delivery_fee)+cents(order.buyer_fee);
