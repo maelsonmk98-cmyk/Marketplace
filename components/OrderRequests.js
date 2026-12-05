@@ -70,6 +70,7 @@ export default function OrderRequests({ mode, paymentId }) {
       <p>{r.method==="pickup" ? "Retirada na loja" : "Entrega local"} · {r.method==="pickup" ? r.items[0]?.pickup_address : [r.delivery_address?.recipient,r.delivery_address?.street,r.delivery_address?.street_number,r.delivery_address?.complement,r.delivery_address?.neighborhood,r.delivery_address?.postal_code].filter(Boolean).join(", ")}</p>
       <p>Subtotal {money.format(r.subtotal)} · Taxa {money.format(r.buyer_fee)} · Entrega {money.format(r.delivery_fee)}</p>
       <strong>Total {money.format(Number(r.subtotal)+Number(r.buyer_fee)+Number(r.delivery_fee))}</strong>
+      {mode!=="buyer" && <p>Comissão da Alcance ({Number(r.commission_bps || 0) / 100}%): {money.format(r.commission_amount || 0)}</p>}
       {mode==="seller" && r.status==="pending" && <form className="commerce-form" onSubmit={e=>{
         e.preventDefault();
         decide(r.id,e.nativeEvent.submitter.value,new FormData(e.currentTarget).get("reason"));
