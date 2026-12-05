@@ -244,20 +244,11 @@ export default function UserMenu() {
                 Minha conta
               </button>
 
-              <button disabled>
-                <Package size={18} />
-                Meus pedidos
-              </button>
+              <Link href="/pedidos" onClick={() => setAberto(false)}><Package size={18} />Meus pedidos</Link>
 
-              <button disabled>
-                <Heart size={18} />
-                Favoritos
-              </button>
+              <Link href="/favoritos" onClick={() => setAberto(false)}><Heart size={18} />Favoritos</Link>
 
-              <button disabled>
-                <MapPin size={18} />
-                Meus endereços
-              </button>
+              <Link href="/enderecos" onClick={() => setAberto(false)}><MapPin size={18} />Meus endereços</Link>
 
               <hr />
 
