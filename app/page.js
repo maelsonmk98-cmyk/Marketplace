@@ -1,7 +1,6 @@
 import {
   ShoppingBag,
   Search,
-  MapPin,
   Truck,
   Store,
   Menu,
@@ -9,6 +8,7 @@ import {
   PackageCheck
 } from "lucide-react";
 
+import LocationPicker from "../components/LocationPicker";
 import Categories from "../components/Categories";
 import UserMenu from "../components/UserMenu";
 import CartLink from "../components/CartLink";
@@ -24,10 +24,7 @@ export default function Home() {
             <span>Alcance</span>
           </a>
 
-          <div className="location">
-            <MapPin size={19} />
-            Barra da Estiva - BA
-          </div>
+          <LocationPicker />
 
           <form className="search-bar" action="/catalogo">
             <input
