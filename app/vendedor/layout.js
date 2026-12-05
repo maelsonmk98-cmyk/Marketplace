@@ -54,7 +54,8 @@ const menus = [
   },
   {
     nome: "Financeiro",
-    icon: Wallet
+    icon: Wallet,
+    href: "/vendedor/financeiro"
   },
   {
     nome: "Relatórios",

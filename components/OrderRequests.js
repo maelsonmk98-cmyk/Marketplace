@@ -8,7 +8,7 @@ import { supabase } from "../lib/supabase";
 
 const labels = {pending:"Aguardando a loja", accepted:"Aceita · aguardando pagamento", declined:"Recusada pela loja", cancelled:"Cancelada pelo cliente"};
 
-export default function OrderRequests({ mode, paymentId }) {
+export default function OrderRequests({ mode, paymentId, testCheckout = false }) {
   const user = useBuyer();
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -44,6 +44,25 @@ export default function OrderRequests({ mode, paymentId }) {
     return () => { active=false; clearInterval(timer); };
   },[user,mode,paymentId,page,version]);
 
+  async function pay(id) {
+    setBusy(true);
+    setError("");
+    try {
+      const {data:{session}} = await supabase.auth.getSession();
+      if (!session) throw new Error();
+      const response = await fetch("/api/pagamento", {
+        method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token},
+        body:JSON.stringify({id})
+      });
+      if (!response.ok) throw new Error();
+      const {url} = await response.json();
+      window.location.assign(url);
+    } catch {
+      setError("Não foi possível abrir o pagamento de teste. Atualize o pedido e tente novamente.");
+      setBusy(false);
+    }
+  }
+
   async function decide(id,action,reason=null) {
     setBusy(true);
     setError("");
@@ -70,6 +89,7 @@ export default function OrderRequests({ mode, paymentId }) {
       <p>{r.method==="pickup" ? "Retirada na loja" : "Entrega local"} · {r.method==="pickup" ? r.items[0]?.pickup_address : [r.delivery_address?.recipient,r.delivery_address?.street,r.delivery_address?.street_number,r.delivery_address?.complement,r.delivery_address?.neighborhood,r.delivery_address?.postal_code].filter(Boolean).join(", ")}</p>
       <p>Subtotal {money.format(r.subtotal)} · Taxa {money.format(r.buyer_fee)} · Entrega {money.format(r.delivery_fee)}</p>
       <strong>Total {money.format(Number(r.subtotal)+Number(r.buyer_fee)+Number(r.delivery_fee))}</strong>
+      {mode!=="buyer" && <p>Comissão da Alcance ({Number(r.commission_bps || 0) / 100}%): {money.format(r.commission_amount || 0)}</p>}
       {mode==="seller" && r.status==="pending" && <form className="commerce-form" onSubmit={e=>{
         e.preventDefault();
         decide(r.id,e.nativeEvent.submitter.value,new FormData(e.currentTarget).get("reason"));
@@ -79,7 +99,7 @@ export default function OrderRequests({ mode, paymentId }) {
         <button disabled={busy} value="declined">Recusar solicitação</button>
       </form>}
       {mode==="buyer" && r.status==="accepted" && (paymentId
-        ? <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
+        ? testCheckout ? <button className="btn-primary" disabled={busy} onClick={()=>pay(r.id)}>Pagar no Mercado Pago (teste)</button> : <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
         : <Link className="btn-primary" href={`/pedidos/${r.id}/pagamento`}>Ver etapa de pagamento</Link>)}
       {paymentId && r.status!=="accepted" && <p>Pagamento indisponível para esta solicitação.</p>}
       {mode==="buyer" && ["accepted","pending"].includes(r.status) && <div><button disabled={busy} onClick={()=>{if(window.confirm("Cancelar esta solicitação?")) decide(r.id,"cancelled");}}>Cancelar solicitação</button></div>}
