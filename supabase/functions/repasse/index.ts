@@ -82,14 +82,28 @@ Deno.serve(async req=>{
   const fee=cents(order.commission_amount)+cents(order.delivery_fee)+cents(order.buyer_fee);
   const total=cents(order.subtotal)+cents(order.delivery_fee)+cents(order.buyer_fee);
   if(!Number.isSafeInteger(total)|| !Number.isSafeInteger(fee)||fee<0||fee>=total) return reply({error:"Revise as taxas do pedido."},409);
-  const cached = () => db.from("mp_test_checkouts").select("checkout_url,merchant")
+  const cached = () => db.from("mp_test_checkouts").select("checkout_url,merchant,preference_id")
     .eq("order_id", order.id).maybeSingle();
+  // When simulating with the confirmed test seller, use the preference's init_point.
+  function checkoutLink(preference, storedId) {
+    if (String(preference.collector_id) !== String(token.user_id) || preference.external_reference !== order.id ||
+        preference.id !== storedId) return reply({error:"O checkout não corresponde ao pedido."},502);
+    const knownTestSeller = String(token.user_id) === previewSellerId;
+    const address = knownTestSeller ? preference.init_point : preference.sandbox_init_point;
+    const origin = knownTestSeller ? "https://www.mercadopago.com.br" : "https://sandbox.mercadopago.com.br";
+    if (!URL.canParse(address) || new URL(address).origin !== origin) return reply({error:"Endereço de checkout inválido."},502);
+    return reply({url:address});
+  }
+  async function reopen(row) {
+    if (row.merchant !== String(token.user_id)) return reply({error:"A conta recebedora deste pedido mudou."},409);
+    const result = await fetch("https://api.mercadopago.com/checkout/preferences/" + encodeURIComponent(row.preference_id),
+      {headers:{Authorization:"Bearer "+token.access_token},cache:"no-store"});
+    if (!result.ok) return reply({error:"Não foi possível consultar o checkout do pedido."},502);
+    return checkoutLink(await result.json(), row.preference_id);
+  }
   const existing = await cached();
   if (existing.error) throw existing.error;
-  if (existing.data) {
-    if (existing.data.merchant !== String(token.user_id)) return reply({error:"A conta recebedora deste pedido mudou."},409);
-    return reply({url:existing.data.checkout_url});
-  }
+  if (existing.data) return await reopen(existing.data);
   const payload = {
     external_reference: order.id,
     items: [{title:"Pedido na loja " + order.store_name, quantity:1, currency_id:"BRL", unit_price:total/100}],
@@ -112,8 +126,8 @@ Deno.serve(async req=>{
     if (saved.error.code!=="23505") throw saved.error;
     const winner=await cached();
     if (winner.error || winner.data?.merchant!==String(token.user_id)) return reply({error:"Confira a conta recebedora da loja."},409);
-    return reply({url:winner.data.checkout_url});
+    return await reopen(winner.data);
   }
-  return reply({url:preference.sandbox_init_point});
+  return checkoutLink(preference, preference.id);
  } catch {return reply({error:"Não foi possível concluir a operação."},503);}
 });
