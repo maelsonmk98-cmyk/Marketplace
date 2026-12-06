@@ -6,6 +6,9 @@ import { useBuyer } from "../lib/buyer";
 import { money } from "../lib/catalog";
 import { supabase } from "../lib/supabase";
 
+// Piloto autorizado no site principal para uma única solicitação.
+const testOrderId = "a864e9aa-c362-4a5f-ba35-4e0388624bf8";
+
 const labels = {pending:"Aguardando a loja", accepted:"Aceita · aguardando pagamento", declined:"Recusada pela loja", cancelled:"Cancelada pelo cliente"};
 
 export default function OrderRequests({ mode, paymentId }) {
@@ -44,6 +47,30 @@ export default function OrderRequests({ mode, paymentId }) {
     return () => { active=false; clearInterval(timer); };
   },[user,mode,paymentId,page,version]);
 
+  async function openTestCheckout() {
+    setBusy(true);
+    setError("");
+    try {
+      const { data, error } = await supabase.functions.invoke("repasse", {
+        body: { action: "checkout", id: testOrderId }
+      });
+      if (error) {
+        const detail = await error.context?.json?.().catch(() => null);
+        throw new Error(detail?.error || "Não foi possível abrir o pagamento de teste.");
+      }
+      const url = new URL(data.url);
+      if (url.origin !== "https://www.mercadopago.com.br" || url.pathname !== "/checkout/v1/redirect" ||
+          !url.searchParams.get("pref_id")?.startsWith("3907296748-")) {
+        throw new Error("Não foi possível confirmar o checkout de teste da RM.");
+      }
+      window.location.assign(url.href);
+    } catch (error) {
+      setError(error.message || "Não foi possível abrir o pagamento de teste.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function decide(id,action,reason=null) {
     setBusy(true);
     setError("");
@@ -78,7 +105,9 @@ export default function OrderRequests({ mode, paymentId }) {
         <button className="btn-primary" disabled={busy} value="accepted">Aceitar solicitação</button>
         <button disabled={busy} value="declined">Recusar solicitação</button>
       </form>}
-      {mode==="buyer" && r.status==="accepted" && (paymentId
+      {mode==="buyer" && r.status==="accepted" && (r.id===testOrderId && r.buyer_id===user.id
+        ? <button className="btn-primary" disabled={busy} onClick={openTestCheckout}>Pagar no Mercado Pago (teste)</button>
+        : paymentId
         ? <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
         : <Link className="btn-primary" href={`/pedidos/${r.id}/pagamento`}>Ver etapa de pagamento</Link>)}
       {paymentId && r.status!=="accepted" && <p>Pagamento indisponível para esta solicitação.</p>}
