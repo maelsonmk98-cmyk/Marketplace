@@ -54,7 +54,12 @@ export default function OrderRequests({ mode, paymentId, testCheckout = false })
         method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token},
         body:JSON.stringify({id})
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        setError(detail?.error || "Não foi possível abrir o pagamento de teste.");
+        setBusy(false);
+        return;
+      }
       const {url} = await response.json();
       window.location.assign(url);
     } catch {
@@ -87,7 +92,7 @@ export default function OrderRequests({ mode, paymentId, testCheckout = false })
       {r.reason && <p>Motivo: {r.reason}</p>}
       <ul>{r.items.map(i=><li key={i.id}>{i.quantity} × {i.product_name} · {i.variant_name} · {money.format(i.unit_price)} por unidade</li>)}</ul>
       <p>{r.method==="pickup" ? "Retirada na loja" : "Entrega local"} · {r.method==="pickup" ? r.items[0]?.pickup_address : [r.delivery_address?.recipient,r.delivery_address?.street,r.delivery_address?.street_number,r.delivery_address?.complement,r.delivery_address?.neighborhood,r.delivery_address?.postal_code].filter(Boolean).join(", ")}</p>
-      <p>Subtotal {money.format(r.subtotal)} · Taxa {money.format(r.buyer_fee)} · Entrega {money.format(r.delivery_fee)}</p>
+      <p>Subtotal {money.format(mode === "buyer" ? Number(r.subtotal) + Number(r.buyer_fee) : r.subtotal)}{mode !== "buyer" && <> · Taxa {money.format(r.buyer_fee)}</>} · Entrega {money.format(r.delivery_fee)}</p>
       <strong>Total {money.format(Number(r.subtotal)+Number(r.buyer_fee)+Number(r.delivery_fee))}</strong>
       {mode!=="buyer" && <p>Comissão da Alcance ({Number(r.commission_bps || 0) / 100}%): {money.format(r.commission_amount || 0)}</p>}
       {mode==="seller" && r.status==="pending" && <form className="commerce-form" onSubmit={e=>{

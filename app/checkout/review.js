@@ -116,8 +116,7 @@ export default function CheckoutReview() {
             </li>
           ))}</ul>
           <dl className="checkout-totals">
-            <dt>Subtotal</dt><dd>{money.format(current.subtotal)}</dd>
-            <dt>Taxa da plataforma</dt><dd>{money.format(current.buyer_fee)}</dd>
+            <dt>Subtotal</dt><dd>{money.format(Number(current.subtotal) + Number(current.buyer_fee))}</dd>
             <dt>{method === "delivery" ? "Entrega" : "Retirada"}</dt><dd>{money.format(current.delivery_fee)}</dd>
             <dt>Total</dt><dd><strong>{money.format(current.total)}</strong></dd>
           </dl>

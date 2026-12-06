@@ -82,14 +82,38 @@ Deno.serve(async req=>{
   const fee=cents(order.commission_amount)+cents(order.delivery_fee)+cents(order.buyer_fee);
   const total=cents(order.subtotal)+cents(order.delivery_fee)+cents(order.buyer_fee);
   if(!Number.isSafeInteger(total)|| !Number.isSafeInteger(fee)||fee<0||fee>=total) return reply({error:"Revise as taxas do pedido."},409);
-  const amount=(total/100).toFixed(2);
-  const payload={type:"online",processing_mode:"manual",external_reference:order.id,total_amount:amount,
-    ...(fee>0?{marketplace_fee:(fee/100).toFixed(2)}:{}),items:[{title:order.store_name,quantity:1,unit_price:amount}]};
-  const response=await fetch("https://api.mercadopago.com/v1/orders",{method:"POST",
-    headers:{Authorization:"Bearer "+token.access_token,"Content-Type":"application/json","X-Idempotency-Key":order.id},body:JSON.stringify(payload)});
-  if(!response.ok) return reply({error:"O Mercado Pago não abriu o checkout. Confira a conexão da loja."},502);
-  const payment=await response.json();
-  if(!payment.id?.startsWith("ORDTST") || new URL(payment.checkout_url).origin!=="https://www.mercadopago.com.br") return reply({},502);
-  return reply({url:payment.checkout_url});
+  const cached = () => db.from("mp_test_checkouts").select("checkout_url,merchant")
+    .eq("order_id", order.id).maybeSingle();
+  const existing = await cached();
+  if (existing.error) throw existing.error;
+  if (existing.data) {
+    if (existing.data.merchant !== String(token.user_id)) return reply({error:"A conta recebedora deste pedido mudou."},409);
+    return reply({url:existing.data.checkout_url});
+  }
+  const payload = {
+    external_reference: order.id,
+    items: [{title:"Pedido na loja " + order.store_name, quantity:1, currency_id:"BRL", unit_price:total/100}],
+    ...(fee > 0 ? {marketplace_fee:fee/100} : {})
+  };
+  const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
+    method:"POST", headers:{Authorization:"Bearer "+token.access_token,"Content-Type":"application/json","X-Idempotency-Key":order.id},
+    body:JSON.stringify(payload)
+  });
+  if (!response.ok) return reply({error:"O Mercado Pago recusou a criação do checkout de teste."},502);
+  const preference = await response.json();
+  if (!preference.id || String(preference.collector_id)!==String(token.user_id) ||
+      !URL.canParse(preference.sandbox_init_point) || new URL(preference.sandbox_init_point).origin!=="https://sandbox.mercadopago.com.br") {
+    return reply({error:"Não foi possível confirmar o destino de teste da loja."},502);
+  }
+  const saved = await db.from("mp_test_checkouts").insert({
+    order_id:order.id, merchant:String(token.user_id), preference_id:preference.id, checkout_url:preference.sandbox_init_point
+  });
+  if (saved.error) {
+    if (saved.error.code!=="23505") throw saved.error;
+    const winner=await cached();
+    if (winner.error || winner.data?.merchant!==String(token.user_id)) return reply({error:"Confira a conta recebedora da loja."},409);
+    return reply({url:winner.data.checkout_url});
+  }
+  return reply({url:preference.sandbox_init_point});
  } catch {return reply({error:"Não foi possível concluir a operação."},503);}
 });
