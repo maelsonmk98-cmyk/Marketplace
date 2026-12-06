@@ -103,8 +103,9 @@ export default function OrderRequests({ mode, paymentId, testCheckout = false })
         <button className="btn-primary" disabled={busy} value="accepted">Aceitar solicitação</button>
         <button disabled={busy} value="declined">Recusar solicitação</button>
       </form>}
-      {mode==="buyer" && r.status==="accepted" && (paymentId
-        ? testCheckout ? <button className="btn-primary" disabled={busy} onClick={()=>pay(r.id)}>Pagar no Mercado Pago (teste)</button> : <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
+      {mode==="buyer" && r.status==="accepted" && (testCheckout
+        ? <button className="btn-primary" disabled={busy} onClick={()=>pay(r.id)}>Pagar no Mercado Pago (teste)</button>
+        : paymentId ? <p>A loja aceitou sua solicitação. O pagamento online ainda está indisponível.</p>
         : <Link className="btn-primary" href={`/pedidos/${r.id}/pagamento`}>Ver etapa de pagamento</Link>)}
       {paymentId && r.status!=="accepted" && <p>Pagamento indisponível para esta solicitação.</p>}
       {mode==="buyer" && ["accepted","pending"].includes(r.status) && <div><button disabled={busy} onClick={()=>{if(window.confirm("Cancelar esta solicitação?")) decide(r.id,"cancelled");}}>Cancelar solicitação</button></div>}
