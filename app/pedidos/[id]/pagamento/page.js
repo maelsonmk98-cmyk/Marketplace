@@ -4,5 +4,5 @@ import OrderRequests from "../../../../components/OrderRequests";
 export default async function PaymentPage({params}) {
   const {id} = await params;
   return <main className="container section commerce-page"><Link href="/pedidos">← Meus pedidos</Link>
-    <h1>Pagamento</h1><OrderRequests mode="buyer" paymentId={id}/></main>;
+    <h1>Pagamento</h1><OrderRequests mode="buyer" paymentId={id} testCheckout={process.env.VERCEL_ENV === "preview"}/></main>;
 }
