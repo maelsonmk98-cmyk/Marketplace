@@ -51,9 +51,22 @@ export default function OrderRequests({ mode, paymentId }) {
     setBusy(true);
     setError("");
     try {
-      const { data, error } = await supabase.functions.invoke("repasse", {
-        body: { action: "checkout", id: testOrderId }
-      });
+      const loginMessage = "Entre novamente na Alcance com a conta que fez este pedido para continuar.";
+      const requestCheckout = session => {
+        if (!session?.access_token || session.user.id !== user?.id) throw new Error(loginMessage);
+        return supabase.functions.invoke("repasse", {
+          headers: { Authorization: "Bearer " + session.access_token },
+          body: { action: "checkout", id: testOrderId }
+        });
+      };
+      const current = await supabase.auth.getSession();
+      let { data, error } = await requestCheckout(current.data.session);
+      if (error?.context?.status === 401) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.error) throw new Error(loginMessage);
+        ({ data, error } = await requestCheckout(refreshed.data.session));
+        if (error?.context?.status === 401) throw new Error(loginMessage);
+      }
       if (error) {
         const detail = await error.context?.json?.().catch(() => null);
         throw new Error(detail?.error || "Não foi possível abrir o pagamento de teste.");
