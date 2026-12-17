@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.handle_new_user(), public.update_seller_application_timestamp(), public.update_store_hours_timestamp(), public.update_store_timestamp() FROM PUBLIC, anon, authenticated;
